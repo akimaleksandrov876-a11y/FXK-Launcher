@@ -1,0 +1,209 @@
+name: Build FXK Launcher APK
+
+on:
+  push:
+    branches-ignore:
+      - 'l10n_v3_openjdk*'
+  pull_request:
+    branches-ignore:
+      - 'l10n_v3_openjdk*'
+    types: [opened, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fxk-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Make Gradle scripts executable
+        run: chmod +x gradlew scripts/languagelist_updater.sh || true
+
+      - name: Get LTW (ANGLE) renderer
+        run: |
+          mkdir -p app_pojavlauncher/libs
+          curl -fL --retry 3 -o app_pojavlauncher/libs/ltw-release.aar \
+            https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
+
+      - name: Get JRE 8 binpack (AngelAuraMC active build)
+        id: jre8_artifact
+        continue-on-error: true
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare JRE 8 / 17 / 21 arm64 runtimes
+        run: |
+          set -euo pipefail
+          JRE_DIR="app_pojavlauncher/src/main/assets/components"
+          EMPTY_DIR="$(mktemp -d)"
+          mkdir -p "$JRE_DIR"
+
+          # JRE 8: prefer the official Pojav binpack artifact, fall back to raw arm64 tarball
+          if [ ! -f "$JRE_DIR/jre/version" ] || [ ! -f "$JRE_DIR/jre/universal.tar.xz" ] || [ ! -f "$JRE_DIR/jre/bin-arm64.tar.xz" ]; then
+            echo "jre8-pojav artifact unavailable; packing raw JRE 8 arm64 tarball"
+            rm -rf "$JRE_DIR/jre"
+            mkdir -p "$JRE_DIR/jre"
+            curl -fL --retry 3 -o "$JRE_DIR/jre/universal.tar.xz" \
+              "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre8/jre8-android-arm64.tar.xz"
+            tar -cJf "$JRE_DIR/jre/bin-arm64.tar.xz" -C "$EMPTY_DIR" .
+            echo "fxk-jre8-raw-arm64" > "$JRE_DIR/jre/version"
+          fi
+
+          # JRE 17 / 21: Amethyst publishes raw arm64 tarballs; Pojav expects universal + bin-arm64
+          pack_raw_runtime() {
+            local name="$1"
+            local tag="$2"
+            local archive="$3"
+            local marker="$4"
+            local dir="$JRE_DIR/$name"
+            rm -rf "$dir"
+            mkdir -p "$dir"
+            curl -fL --retry 3 -o "$dir/universal.tar.xz" \
+              "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/$tag/$archive"
+            tar -cJf "$dir/bin-arm64.tar.xz" -C "$EMPTY_DIR" .
+            echo "$marker" > "$dir/version"
+          }
+
+          pack_raw_runtime "jre-new" "download_jre17" "jre17-android-arm64.tar.xz" "fxk-jre17-raw-arm64"
+          pack_raw_runtime "jre-21" "download_jre21" "jre21-android-arm64.tar.xz" "fxk-jre21-raw-arm64"
+          rm -rf "$EMPTY_DIR"
+
+          du -sh "$JRE_DIR"/*
+          for d in jre jre-new jre-21; do
+            test -s "$JRE_DIR/$d/universal.tar.xz"
+            test -f "$JRE_DIR/$d/version"
+            test -f "$JRE_DIR/$d/bin-arm64.tar.xz"
+          done
+
+      - name: Prepare signing key
+        env:
+          FXK_KEYSTORE_BASE64: ${{ secrets.FXK_KEYSTORE_BASE64 }}
+          FXK_KEYSTORE_PASSWORD: ${{ secrets.FXK_KEYSTORE_PASSWORD }}
+          FXK_KEY_ALIAS: ${{ secrets.FXK_KEY_ALIAS }}
+          FXK_KEY_PASSWORD: ${{ secrets.FXK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="fxk-release.jks"
+          if [ -n "${FXK_KEYSTORE_BASE64:-}" ]; then
+            echo "Using keystore from repository secrets"
+            echo "$FXK_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+            STORE_PASS="${FXK_KEYSTORE_PASSWORD:-fxklauncher}"
+            KEY_ALIAS="${FXK_KEY_ALIAS:-fxk}"
+            KEY_PASS="${FXK_KEY_PASSWORD:-$STORE_PASS}"
+          else
+            echo "No keystore secret found; generating a build keystore"
+            STORE_PASS="fxklauncher"
+            KEY_ALIAS="fxk"
+            KEY_PASS="fxklauncher"
+            rm -f "$KEYSTORE"
+            keytool -genkeypair -v -keystore "$KEYSTORE" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+              -dname "CN=FXK Launcher, OU=FXK, O=FXK, L=Moscow, C=RU"
+          fi
+          {
+            echo "FXK_KEYSTORE_PATH=$GITHUB_WORKSPACE/$KEYSTORE"
+            echo "FXK_KEYSTORE_PASSWORD=$STORE_PASS"
+            echo "FXK_KEY_ALIAS=$KEY_ALIAS"
+            echo "FXK_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          validate-wrappers: false
+
+      - name: Update language list
+        run: bash scripts/languagelist_updater.sh
+
+      - name: Build JRE helper JARs (JDK 21 + auto-detected JDK 8 toolchain)
+        run: gradle :jre_lwjgl3glfw:build --no-daemon --stacktrace
+
+      - name: Set up JDK 17 for Android build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build FXK Launcher release APK
+        run: |
+          set -euo pipefail
+          gradle :app_pojavlauncher:assembleRelease --no-daemon --stacktrace
+          mkdir -p out
+          APK="$(find app_pojavlauncher/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" out/FXK-Launcher-release.apk
+          cd out
+          sha256sum FXK-Launcher-release.apk > FXK-Launcher-release.apk.sha256
+          ls -lh
+
+      - name: Verify APK signature
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs out/FXK-Launcher-release.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FXK-Launcher-release
+          path: |
+            out/FXK-Launcher-release.apk
+            out/FXK-Launcher-release.apk.sha256
+          if-no-files-found: error
+
+      - name: Publish / update GitHub Release
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fxk-latest
+          name: FXK Launcher — latest APK
+          body: |
+            ## FXK Launcher for Realme C35
+
+            Download **FXK-Launcher-release.apk** below and open it on your phone.
+
+            - Package: `com.fxk.launcher`
+            - Architecture: arm64-v8a
+            - Default preset: Realme C35 (Max FPS), 65% resolution, 1536 MB RAM, G1GC
+            - Bundled runtimes: JRE 8, JRE 17, JRE 21 (arm64)
+            - Mods on demand: Sodium/Embeddium, Lithium/Radium, FerriteCore, EntityCulling, ImmediatelyFast
+
+            Build: `${{ github.run_number }}` from `${{ github.sha }}`
+          files: |
+            out/FXK-Launcher-release.apk
+            out/FXK-Launcher-release.apk.sha256
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

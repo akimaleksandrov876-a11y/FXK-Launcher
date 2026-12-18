@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="control_button_color">#4CC4C4C4</color>
+    <color name="control_button_pressed_color">#4D000000</color>
+
+    <!-- FXK Launcher dark liquid-glass palette with purple-pink accents -->
+    <color name="fxk_accent_purple">#8B5CF6</color>
+    <color name="fxk_accent_pink">#EC4899</color>
+    <color name="fxk_accent_soft">#F0ABFC</color>
+    <color name="fxk_text_secondary">#C9B8E6</color>
+
+    <color name="minebutton_color">#EC4899</color>
+    <color name="background_app">#0B0716</color>
+    <color name="divider">#33F0ABFC</color>
+    <color name="background_overlay">#2A1740</color>
+    <color name="background_status_bar">#0B0716</color>
+    <color name="background_bottom_bar">#120A20</color>
+
+    <color name="primary_text">#FFFFFF</color>
+    <color name="secondary_text">#C9B8E6</color>
+</resources>

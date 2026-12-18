@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fxk_play">ИГРАТЬ</string>
+    <string name="fxk_tagline">Minecraft Java • Realme C35 Max FPS</string>
+    <string name="fxk_card_profile_title">ПРОФИЛЬ REALME C35</string>
+    <string name="fxk_summary_loading">Загрузка профиля…</string>
+    <string name="fxk_summary_no_profile">Версия не выбрана</string>
+    <string name="fxk_summary_version">%1$s • %2$s</string>
+    <string name="fxk_summary_mods_ready">G1GC • моды: %1$s</string>
+    <string name="fxk_summary_mods_plain">G1GC • моды: выберите Fabric/Forge сборку</string>
+    <string name="fxk_summary_renderer">Рендер: %1$s</string>
+    <string name="fxk_summary_renderer_auto">Рендер: %1$s (авто)</string>
+    <string name="fxk_summary_ram">Память: %1$d МБ • Разрешение: %2$d%%</string>
+    <string name="fxk_summary_mods">G1GC • моды оптимизации: авто</string>
+    <string name="fxk_version_title">ВЕРСИЯ / СБОРКА</string>
+    <string name="fxk_version_hint">Нажмите на название сборки, чтобы выбрать версию. Карандаш — редактор профиля и установка Fabric/Forge.</string>
+    <string name="fxk_opt_button">ОПТИМИЗАЦИЯ И МОДЫ</string>
+    <string name="fxk_opt_title">FXK Оптимизация</string>
+    <string name="fxk_opt_message" formatted="false">Пресет Realme C35 (Макс. FPS):\n• разрешение 65%\n• память 1536 МБ\n• авто-рендер: GL4ES, для 1.17+ — LTW/ANGLE если доступен\n• G1GC флаги для ARM64\n• эффекты, облака и тени отключены, дальность 6 чанков\n\nМоды ставятся в папку mods выбранной сборки:\n• Fabric: Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast\n• Forge/NeoForge: Embeddium, Radium (порт Lithium), FerriteCore, EntityCulling, ImmediatelyFast</string>
+    <string name="fxk_opt_apply">Пресет Realme C35</string>
+    <string name="fxk_opt_mods">Установить моды</string>
+    <string name="fxk_opt_close">Закрыть</string>
+    <string name="fxk_opt_preset_applied" formatted="false">Пресет Realme C35 применён: 65%, 1536 МБ, G1GC, эффекты снижены.</string>
+    <string name="fxk_mods_no_loader">Выбранная сборка без Fabric/Forge/NeoForge. Создайте сборку с модлоадером (кнопка с карандашом).</string>
+    <string name="fxk_mods_starting">Устанавливаю моды оптимизации для %1$s…</string>
+    <string name="fxk_account_hint">Аккаунт: нажмите на строку профиля сверху, чтобы войти офлайн или через Microsoft.</string>
+    <string name="fxk_account_hint_land">Вход в аккаунт — строка сверху (офлайн или Microsoft).</string>
+    <string name="fxk_pref_preset_title">Пресет «Realme C35 (Макс. FPS)»</string>
+    <string name="fxk_pref_preset_summary" formatted="false">65% разрешения, 1536 МБ, G1GC, авто-рендер и облегчённая графика</string>
+    <string name="fxk_pref_auto_renderer_title">Автовыбор рендера по версии</string>
+    <string name="fxk_pref_auto_renderer_summary">До 1.17 — GL4ES; 1.17+ — LTW/ANGLE при поддержке, иначе GL4ES. Zink не выбирается.</string>
+</resources>
