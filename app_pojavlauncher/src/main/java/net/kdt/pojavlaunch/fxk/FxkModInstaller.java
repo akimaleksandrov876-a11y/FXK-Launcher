@@ -5,6 +5,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.value.DependentLibrary;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -350,7 +351,7 @@ public final class FxkModInstaller {
         }
     }
 
-    private static ModFile pickPrimaryFile(JSONObject version) {
+    private static ModFile pickPrimaryFile(JSONObject version) throws JSONException {
         JSONArray files = version.optJSONArray("files");
         if (files == null || files.length() == 0) return null;
         JSONObject selected = files.getJSONObject(0);
