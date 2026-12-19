@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="fxk_language_entries">
+        <item>Системный</item>
+        <item>English</item>
+        <item>Русский</item>
+        <item>Українська</item>
+        <item>Қазақша</item>
+        <item>Deutsch</item>
+        <item>Français</item>
+        <item>Español</item>
+        <item>Italiano</item>
+        <item>Português (Brasil)</item>
+        <item>Polski</item>
+        <item>Nederlands</item>
+        <item>Svenska</item>
+        <item>Čeština</item>
+        <item>Türkçe</item>
+        <item>العربية</item>
+        <item>हिन्दी</item>
+        <item>Bahasa Indonesia</item>
+        <item>Tiếng Việt</item>
+        <item>ไทย</item>
+        <item>简体中文</item>
+        <item>繁體中文</item>
+        <item>日本語</item>
+        <item>한국어</item>
+    </string-array>
+
+    <string-array name="fxk_language_values">
+        <item>system</item>
+        <item>en</item>
+        <item>ru</item>
+        <item>uk</item>
+        <item>kk</item>
+        <item>de</item>
+        <item>fr</item>
+        <item>es</item>
+        <item>it</item>
+        <item>pt-BR</item>
+        <item>pl</item>
+        <item>nl</item>
+        <item>sv</item>
+        <item>cs</item>
+        <item>tr</item>
+        <item>ar</item>
+        <item>hi</item>
+        <item>in</item>
+        <item>vi</item>
+        <item>th</item>
+        <item>zh-CN</item>
+        <item>zh-TW</item>
+        <item>ja</item>
+        <item>ko</item>
+    </string-array>
+
+    <string-array name="fxk_theme_entries">
+        <item>FXK Purple (PC)</item>
+        <item>Neon Rose</item>
+        <item>Ocean Blue</item>
+        <item>Изумруд</item>
+        <item>Закат</item>
+        <item>Графит</item>
+    </string-array>
+
+    <string-array name="fxk_theme_values">
+        <item>purple</item>
+        <item>rose</item>
+        <item>ocean</item>
+        <item>emerald</item>
+        <item>sunset</item>
+        <item>graphite</item>
+    </string-array>
+
+    <string-array name="fxk_background_entries">
+        <item>FXK Hero (PC)</item>
+        <item>Аврора</item>
+        <item>Туманность</item>
+        <item>Полночь</item>
+        <item>Своё изображение</item>
+    </string-array>
+
+    <string-array name="fxk_background_values">
+        <item>hero</item>
+        <item>aurora</item>
+        <item>nebula</item>
+        <item>midnight</item>
+        <item>custom</item>
+    </string-array>
+</resources>

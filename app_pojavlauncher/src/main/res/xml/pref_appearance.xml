@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <net.kdt.pojavlaunch.prefs.BackButtonPreference/>
+
+    <PreferenceCategory android:title="@string/fxk_pref_appearance_category">
+        <androidx.preference.ListPreference
+            android:key="fxk_theme"
+            android:title="@string/fxk_pref_appearance_theme_title"
+            android:summary="@string/fxk_pref_appearance_theme_desc"
+            android:entries="@array/fxk_theme_entries"
+            android:entryValues="@array/fxk_theme_values"
+            android:defaultValue="purple"
+            app:useSimpleSummaryProvider="true" />
+
+        <androidx.preference.ListPreference
+            android:key="fxk_background"
+            android:title="@string/fxk_pref_appearance_bg_title"
+            android:summary="@string/fxk_pref_appearance_bg_desc"
+            android:entries="@array/fxk_background_entries"
+            android:entryValues="@array/fxk_background_values"
+            android:defaultValue="hero"
+            app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            android:key="fxk_background_custom_pick"
+            android:title="@string/fxk_pref_appearance_custom_bg_title"
+            android:summary="@string/fxk_pref_appearance_custom_bg_none"
+            android:persistent="false" />
+
+        <androidx.preference.SwitchPreferenceCompat
+            android:key="fxk_bg_dim"
+            android:title="@string/fxk_pref_appearance_dim_title"
+            android:summary="@string/fxk_pref_appearance_dim_desc"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/fxk_pref_language_category">
+        <androidx.preference.ListPreference
+            android:key="fxk_language"
+            android:title="@string/fxk_pref_language_title"
+            android:summary="@string/fxk_pref_language_desc"
+            android:entries="@array/fxk_language_entries"
+            android:entryValues="@array/fxk_language_values"
+            android:defaultValue="system"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+</PreferenceScreen>

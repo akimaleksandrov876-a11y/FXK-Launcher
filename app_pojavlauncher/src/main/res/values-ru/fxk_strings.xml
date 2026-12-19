@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PC-style FXK Visuals launcher UI -->
+    <string name="fxk_play">Играть</string>
+    <string name="fxk_welcome">С возвращением, %1$s.</string>
+    <string name="fxk_dev_tg">tg разработчика: @MyLoveWonhee</string>
+    <string name="fxk_lang">RU</string>
+    <string name="fxk_account_type">Microsoft</string>
+    <string name="fxk_account_type_offline">Офлайн</string>
+
+    <string name="fxk_sidebar_title">FXK Visuals</string>
+    <string name="fxk_sidebar_subtitle">launcher</string>
+    <string name="fxk_nav_home">Главная</string>
+    <string name="fxk_nav_mods">Моды</string>
+    <string name="fxk_nav_resources">Ресурспаки</string>
+    <string name="fxk_nav_shaders">Шейдеры</string>
+    <string name="fxk_nav_builds">Сборки</string>
+    <string name="fxk_nav_skins">Скины</string>
+    <string name="fxk_open_game_folder">Открыть папку игры</string>
+    <string name="fxk_settings">Настройки</string>
+    <string name="fxk_footer_stats">1.21.4 · Модов: 34 из 34 · 182.2 МБ</string>
+    <string name="fxk_footer_stats_format">%1$s · %2$d/%3$d · %4$s</string>
+
+    <string name="fxk_hero_label">ТВОЯ СБОРКА</string>
+    <string name="fxk_hero_title_1">Больше, чем</string>
+    <string name="fxk_hero_title_2">Minecraft.</string>
+    <string name="fxk_hero_subtitle">Твоя сборка готова.</string>
+    <string name="fxk_memory_label">ПАМЯТЬ</string>
+    <string name="fxk_memory_value">%1$s ГБ</string>
+    <string name="fxk_account_hint">Ник будет использоваться для офлайн-профиля.</string>
+    <string name="fxk_version_label">ВЕРСИЯ</string>
+    <string name="fxk_version_name">1.21.4 Minecraft | FXK Visuals Fabric</string>
+    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 34 мода</string>
+    <string name="fxk_renderer_label">Рендер: %1$s</string>
+
+    <string name="fxk_bottom_brand">FXK Visuals</string>
+    <string name="fxk_bottom_chip">Minecraft 1.21.4 · Fabric</string>
+    <string name="fxk_status_ready">Готово к запуску</string>
+    <string name="fxk_status_ready_download">Готово · FXKVisual скачается при запуске</string>
+    <string name="fxk_status_preparing">Подготовка сборки…</string>
+    <string name="fxk_status_unpacking">Распаковка сборки… %1$d%%</string>
+    <string name="fxk_status_error">Ошибка подготовки сборки: %1$s</string>
+    <string name="fxk_play_preparing">Сборка ещё распаковывается…</string>
+    <string name="fxk_downloading_fxkvisual_start">Скачивание FXKVisual…</string>
+    <string name="fxk_downloading_fxkvisual">Скачивание FXKVisual… %1$d%% (%2$s / %3$s)</string>
+    <string name="fxk_fxkvisual_installed">FXKVisual установлен. Запуск…</string>
+    <string name="fxk_fxkvisual_error">Не удалось скачать FXKVisual: %1$s</string>
+    <string name="fxk_tg_error">Не найдено приложение для открытия ссылки</string>
+    <string name="fxk_language_dialog_title">Язык лаунчера</string>
+
+    <string name="fxk_section_mods_title">Моды</string>
+    <string name="fxk_section_mods_subtitle">Все моды, конфиги и настройки из PC-сборки FXK Visuals</string>
+    <string name="fxk_section_mods_catalog_subtitle">Каталог Modrinth · Fabric 1.21.4 · скачивание модов прямо в сборку</string>
+    <string name="fxk_section_resources_title">Ресурспаки</string>
+    <string name="fxk_section_resources_subtitle">Установленные наборы ресурсов из PC-лаунчера</string>
+    <string name="fxk_section_resources_catalog_subtitle">Каталог Modrinth · скачивание ресурспаков в resourcepacks/</string>
+    <string name="fxk_section_shaders_title">Шейдеры</string>
+    <string name="fxk_section_shaders_subtitle">Установленные наборы шейдеров из PC-лаунчера</string>
+    <string name="fxk_section_shaders_catalog_subtitle">Каталог Modrinth · скачивание шейдеров в shaderpacks/</string>
+    <string name="fxk_section_builds_title">Сборки</string>
+    <string name="fxk_section_builds_subtitle">В лаунчере оставлена только одна сборка</string>
+    <string name="fxk_section_builds_catalog_subtitle">Каталог Modrinth · модпаки (.mrpack) в modpacks/</string>
+    <string name="fxk_section_skins_title">Скины</string>
+    <string name="fxk_section_skins_subtitle">Установи свой скин через PNG или Ely.by</string>
+    <string name="fxk_mod_enabled">включён</string>
+    <string name="fxk_mod_disabled">отключён для Android</string>
+    <string name="fxk_mod_fxkvisual_missing">FXKVisual-1.1.3.jar ещё не скачан · нажми «Играть», чтобы скачать</string>
+    <string name="fxk_section_empty">Папка пуста</string>
+
+    <string name="fxk_catalog_open_modrinth">Modrinth</string>
+    <string name="fxk_catalog_local">Установленные</string>
+    <string name="fxk_catalog_search_hint">Поиск по Modrinth…</string>
+    <string name="fxk_catalog_search">Найти</string>
+    <string name="fxk_catalog_loading">Загрузка Modrinth…</string>
+    <string name="fxk_catalog_error">Ошибка Modrinth: %1$s</string>
+    <string name="fxk_catalog_empty">Ничего не найдено</string>
+    <string name="fxk_catalog_versions_loading">Загрузка версий…</string>
+    <string name="fxk_catalog_no_versions">Нет подходящих версий для Fabric 1.21.4</string>
+    <string name="fxk_catalog_installing">Установка %1$s…</string>
+    <string name="fxk_catalog_installed">Установлено: %1$s</string>
+    <string name="fxk_catalog_install_error">Ошибка установки: %1$s</string>
+    <string name="fxk_install_busy">Другая установка уже выполняется, подождите…</string>
+    <string name="fxk_modpack_installed">Модпак %1$s сохранён как %2$s, скачано модов: %3$d</string>
+
+    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 34 (33 активных + cwb отключён для Android)\nКонфиги, ресурспаки и шейдеры распакованы из PC-версии лаунчера.\nFXKVisual автоматически скачивается при первом нажатии «Играть».\nПамять по умолчанию: 6 ГБ. Разрешение: 100%.</string>
+    <string name="fxk_builds_downloaded">Скачано модпаков: %1$d</string>
+    <string name="fxk_skins_details">Текущий аккаунт: %1$s\nТип: офлайн-профиль (можно добавить Microsoft во всплывающем меню сверху).\n\nCustomSkinLoader установлен и настроен из PC-сборки.\nПапка скинов: %2$s</string>
+    <string name="fxk_skins_account">Текущий аккаунт: %1$s</string>
+    <string name="fxk_skins_current_local">Локальный скин: %1$s (%2$s)</string>
+    <string name="fxk_skins_none">Локальный скин ещё не установлен</string>
+    <string name="fxk_skins_folder">Папка скинов: %1$s</string>
+    <string name="fxk_skins_pick_png">Установить скин из PNG</string>
+    <string name="fxk_skins_elyby">Установить скин с Ely.by</string>
+    <string name="fxk_skins_remove">Удалить локальный скин</string>
+    <string name="fxk_skins_removed">Локальный скин удалён</string>
+    <string name="fxk_skins_installing_png">Установка скина из PNG…</string>
+    <string name="fxk_skins_elyby_title">Скин с Ely.by</string>
+    <string name="fxk_skins_elyby_hint">Ник на Ely.by</string>
+    <string name="fxk_skins_install">Установить</string>
+    <string name="fxk_skins_installing_elyby">Скачивание скина с Ely.by…</string>
+    <string name="fxk_skins_installed">Скин установлен: %1$s</string>
+    <string name="fxk_skins_error">Ошибка скина: %1$s</string>
+    <string name="fxk_skins_elyby_empty">Введи ник на Ely.by</string>
+    <string name="fxk_skins_invalid_nick">Ник должен быть 1–16 символов (A-Z, 0-9, _)</string>
+    <string name="fxk_skins_not_found_elyby">Скин для %1$s не найден на Ely.by</string>
+
+    <!-- Settings strings -->
+    <string name="fxk_opt_preset_applied" formatted="false">Пресет PC-сборки применён: 6 ГБ, 100%, G1GC, авто-рендер.</string>
+    <string name="fxk_pref_preset_title">Пресет «FXK Visuals (PC)»</string>
+    <string name="fxk_pref_preset_summary" formatted="false">6 ГБ ОЗУ, 100% разрешения, G1GC, авто-рендер и графика из PC-сборки</string>
+    <string name="fxk_pref_auto_renderer_title">Автовыбор рендера по версии</string>
+    <string name="fxk_pref_auto_renderer_summary">Для 1.21.4 выбирается LTW/ANGLE (GLES 3), если доступен, иначе GL4ES. Zink не выбирается.</string>
+
+    <string name="fxk_pref_appearance_category">Внешний вид</string>
+    <string name="fxk_pref_appearance_title">Темы, фон и язык</string>
+    <string name="fxk_pref_appearance_summary">Темы PC FXK Visuals, фон лаунчера, своё изображение и язык интерфейса</string>
+    <string name="fxk_pref_appearance_theme_title">Тема лаунчера</string>
+    <string name="fxk_pref_appearance_theme_desc">Акцентная палитра PC-лаунчера FXK Visuals</string>
+    <string name="fxk_pref_appearance_bg_title">Фон лаунчера</string>
+    <string name="fxk_pref_appearance_bg_desc">Фон главного экрана и карточки сборки</string>
+    <string name="fxk_pref_appearance_custom_bg_title">Своё фоновое изображение</string>
+    <string name="fxk_pref_appearance_custom_bg_none">Изображение не выбрано · нажми, чтобы выбрать PNG или JPG</string>
+    <string name="fxk_pref_appearance_custom_bg_selected">Текущее изображение: %1$s · нажми, чтобы заменить</string>
+    <string name="fxk_pref_appearance_dim_title">Затемнять фон</string>
+    <string name="fxk_pref_appearance_dim_desc">Добавляет тёмное затемнение, чтобы интерфейс читался поверх своего изображения</string>
+    <string name="fxk_custom_bg_error">Не удалось загрузить изображение: %1$s</string>
+    <string name="fxk_custom_bg_saved">Фон сохранён</string>
+    <string name="fxk_pref_language_category">Язык</string>
+    <string name="fxk_pref_language_title">Язык лаунчера</string>
+    <string name="fxk_pref_language_desc">Язык интерфейса, как в PC-версии лаунчера</string>
+    <string name="fxk_pref_dev_tg_title">Telegram разработчика</string>
+    <string name="fxk_pref_dev_tg_summary">t.me/MyLoveWonhee</string>
+</resources>

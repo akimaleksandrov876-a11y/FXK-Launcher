@@ -14,6 +14,14 @@
         >
 
         <Preference
+            android:key="appearance_screen_setting"
+            android:title="@string/fxk_pref_appearance_title"
+            android:summary="@string/fxk_pref_appearance_summary"
+            android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceAppearanceFragment"
+            android:icon="@drawable/ic_setting_misc"
+            />
+
+        <Preference
             android:key="video_screen_setting"
             android:title="@string/preference_video_title"
             android:summary="@string/preference_video_description"
@@ -58,6 +66,12 @@
         android:title="@string/preference_force_english_title"
         android:key="force_english"
         android:summary="@string/preference_force_english_description"
+        />
+
+    <Preference
+        android:title="@string/fxk_pref_dev_tg_title"
+        android:summary="@string/fxk_pref_dev_tg_summary"
+        android:key="fxk_dev_tg_pref"
         />
 
     <Preference

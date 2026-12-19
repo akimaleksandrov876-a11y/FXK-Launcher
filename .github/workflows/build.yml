@@ -153,6 +153,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Assemble FXKVisual release asset
+        run: |
+          set -euo pipefail
+          gradle :app_pojavlauncher:assembleFxkVisual --no-daemon --stacktrace
+          mkdir -p out
+          test -s app_pojavlauncher/build/fxkvisual/FXKVisual-1.1.3.jar
+          cp app_pojavlauncher/build/fxkvisual/FXKVisual-1.1.3.jar out/FXKVisual-1.1.3.jar
+          cd out
+          sha256sum FXKVisual-1.1.3.jar > FXKVisual-1.1.3.jar.sha256
+          ls -lh
+
       - name: Build FXK Launcher release APK
         run: |
           set -euo pipefail
@@ -180,6 +191,8 @@ jobs:
           path: |
             out/FXK-Launcher-release.apk
             out/FXK-Launcher-release.apk.sha256
+            out/FXKVisual-1.1.3.jar
+            out/FXKVisual-1.1.3.jar.sha256
           if-no-files-found: error
 
       - name: Publish / update GitHub Release
@@ -197,15 +210,22 @@ jobs:
             - Architecture: arm64-v8a
             - Только горизонтальный режим, PC-интерфейс FXK Visuals
             - Одна сборка: `1.21.4 Minecraft | FXK Visuals Fabric` (Fabric Loader 0.20.1, Java 21)
-            - Все 34 мода из PC-лаунчера уже внутри APK вместе с конфигами, ресурспаками, шейдерами и настройками
+            - 33 мода из PC-лаунчера внутри APK вместе с конфигами, ресурспаками, шейдерами и настройками
+            - **FXKVisual-1.1.3.jar** (147 МБ) больше не раздувает APK: лаунчер сам скачивает его из этого релиза при первом нажатии «Играть» (файл прикреплён к релизу рядом с APK, проверяется SHA-256)
+            - Каталог **Modrinth** прямо в разделах «Моды», «Ресурспаки», «Шейдеры» и «Сборки» (моды для Fabric 1.21.4, зависимости подтягиваются автоматически)
+            - Вкладка «Скины»: установка своего скина из **PNG** или по нику с **Ely.by** (через CustomSkinLoader LocalSkin)
+            - Настройки внешнего вида: **темы** (FXK Purple как в PC-версии, Neon Rose, Ocean, Emerald, Sunset, Graphite), **фон лаунчера** (Hero, Aurora, Nebula, Midnight и своё изображение), **язык интерфейса** как на ПК
+            - Кликабельная ссылка на Telegram разработчика: **t.me/MyLoveWonhee**
             - cwb (Cubes Without Borders) отключён на Android и лежит в `mods-disabled` (оконные хуки GLFW/JNA не работают на телефоне)
-            - По умолчанию: 6 ГБ ОЗУ, 100% разрешения, офлайн-ник `dmead`, G1GC, авто-рендер (LTW/ANGLE или GL4ES)
+            - По умолчанию: 6 ГБ ОЗУ, 100% разрешения, офлайн-ник `steve`, G1GC, авто-рендер (LTW/ANGLE или GL4ES)
             - Иконка приложения из PC-лаунчера
 
             Build: `${{ github.run_number }}` from `${{ github.sha }}`
           files: |
             out/FXK-Launcher-release.apk
             out/FXK-Launcher-release.apk.sha256
+            out/FXKVisual-1.1.3.jar
+            out/FXKVisual-1.1.3.jar.sha256
           overwrite_files: true
           make_latest: true
         env:

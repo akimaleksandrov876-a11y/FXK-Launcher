@@ -32,6 +32,7 @@ import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
 import net.kdt.pojavlaunch.fragments.SelectAuthFragment;
 import net.kdt.pojavlaunch.fxk.FxkContent;
+import net.kdt.pojavlaunch.fxk.FxkThemeManager;
 import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.modloaders.modpacks.ModloaderInstallTracker;
@@ -68,6 +69,7 @@ public class LauncherActivity extends BaseActivity {
     private ProgressServiceKeeper mProgressServiceKeeper;
     private ModloaderInstallTracker mInstallTracker;
     private NotificationManager mNotificationManager;
+    private boolean mFxkVisualDownloading = false;
 
     /* Allows to switch from one button "type" to another */
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
@@ -125,10 +127,44 @@ public class LauncherActivity extends BaseActivity {
             return false;
         }
 
-        if(mAccountSpinner.getSelectedAccount() == null){
+        if (mAccountSpinner.getSelectedAccount() == null){
             Toast.makeText(this, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
             ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
             return false;
+        }
+
+        if (!FxkContent.isFxkVisualInstalled()) {
+            // FXKVisual is not shipped inside the APK anymore: download it right before launch.
+            if (mFxkVisualDownloading) return false;
+            mFxkVisualDownloading = true;
+            Toast.makeText(this, R.string.fxk_downloading_fxkvisual_start, Toast.LENGTH_SHORT).show();
+            FxkContent.downloadFxkVisualAsync(getApplicationContext(), new FxkContent.DownloadListener() {
+                @Override
+                public void onDownloadProgress(int percent, long downloaded, long total) {
+                }
+
+                @Override
+                public void onDownloadFinished(boolean success, String errorMessage) {
+                    mFxkVisualDownloading = false;
+                    if (success) {
+                        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+                    } else {
+                        Toast.makeText(LauncherActivity.this,
+                                getString(R.string.fxk_fxkvisual_error, String.valueOf(errorMessage)),
+                                Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+            return false;
+        }
+        launchGame(prof);
+        return false;
+    };
+
+    private void launchGame(MinecraftProfile prof) {
+        if (mAccountSpinner.getSelectedAccount() == null) {
+            Toast.makeText(this, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
+            return;
         }
         String normalizedVersionId = AsyncMinecraftDownloader.normalizeVersionId(prof.lastVersionId);
         JMinecraftVersionList.Version mcVersion = AsyncMinecraftDownloader.getListedVersion(normalizedVersionId);
@@ -145,7 +181,7 @@ public class LauncherActivity extends BaseActivity {
 
             if (isOlderThan13) {
                 Toast.makeText(this, R.string.toast_not_available_demo, Toast.LENGTH_LONG).show();
-                return false;
+                return;
             }
         }
 
@@ -155,8 +191,7 @@ public class LauncherActivity extends BaseActivity {
                 normalizedVersionId,
                 new ContextAwareDoneListener(this, normalizedVersionId)
         );
-        return false;
-    };
+    }
 
     private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {
         // Hide the notification that starts the game if there are tasks executing.
@@ -187,6 +222,7 @@ public class LauncherActivity extends BaseActivity {
         // Single 1.21.4 Fabric build + default offline account + PC defaults.
         FxkContent.bootstrap(this);
         setContentView(R.layout.activity_pojav_launcher);
+        FxkThemeManager.applyActivityBackground(this);
         FragmentManager fragmentManager = getSupportFragmentManager();
         // If we don't have a back stack root yet...
         if(fragmentManager.getBackStackEntryCount() < 1) {

@@ -10,6 +10,9 @@ import android.os.Build;
 import android.os.LocaleList;
 
 import androidx.preference.*;
+
+import net.kdt.pojavlaunch.fxk.FxkLocaleManager;
+
 import java.util.*;
 
 public class LocaleUtils extends ContextWrapper {
@@ -27,20 +30,29 @@ public class LocaleUtils extends ContextWrapper {
             PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);
         }
 
-        if(PREF_FORCE_ENGLISH){
+        Locale locale = FxkLocaleManager.resolveLocale(context);
+        if (locale != null) {
             Resources resources = context.getResources();
-            Configuration configuration = resources.getConfiguration();
-
-            configuration.setLocale(Locale.ENGLISH);
-            Locale.setDefault(Locale.ENGLISH);
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N){
-                LocaleList localeList = new LocaleList(Locale.ENGLISH);
+            Configuration configuration = new Configuration(resources.getConfiguration());
+            configuration.setLocale(locale);
+            Locale.setDefault(locale);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                LocaleList localeList = new LocaleList(locale);
                 LocaleList.setDefault(localeList);
                 configuration.setLocales(localeList);
             }
-
             resources.updateConfiguration(configuration, resources.getDisplayMetrics());
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1){
+            // Keep the application context (used by background helpers for status/toast strings)
+            // in sync with the language picked in the running activity.
+            try {
+                Context appContext = context.getApplicationContext();
+                if (appContext != null && appContext != context) {
+                    Resources appResources = appContext.getResources();
+                    appResources.updateConfiguration(configuration, appResources.getDisplayMetrics());
+                }
+            } catch (Throwable ignored) {
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
                 context = context.createConfigurationContext(configuration);
             }
         }

@@ -6,6 +6,7 @@ import android.content.res.AssetManager;
 import android.util.Log;
 
 import net.kdt.pojavlaunch.PojavProfile;
+import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
@@ -19,13 +20,18 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -45,10 +51,18 @@ public final class FxkContent {
     public static final String MINECRAFT_VERSION = "1.21.4";
     public static final int DEFAULT_RAM_MB = 6144;
     public static final int DEFAULT_RESOLUTION_PERCENT = 100;
-    public static final String DEFAULT_ACCOUNT = "dmead";
+    public static final String DEFAULT_ACCOUNT = "steve";
+    public static final String LEGACY_DEFAULT_ACCOUNT = "dmead";
     public static final String FXKVISUAL_NAME = "FXKVisual-1.1.3.jar";
     public static final long FXKVISUAL_SIZE = 147281799L;
+    public static final String FXKVISUAL_SHA256 = "bb2e9cdadea4c38ed5bffa62459d2fce6c86b23d33c78ee2a3b38b02a5ac8966";
+    public static final String FXKVISUAL_URL =
+            "https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/fxk-latest/" + FXKVISUAL_NAME;
+    public static final String FXKVISUAL_RELEASE_API =
+            "https://api.github.com/repos/akimaleksandrov876-a11y/FXK-Launcher/releases/tags/fxk-latest";
     public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.0";
+    private static final long BUNDLED_CONTENT_BYTES = 43737138L;
+    private static final String USER_AGENT = "FXK-Launcher/1.0 (Android; FXKVisual downloader)";
 
     private static final String BUNDLE_MARKER = ".fxk-bundle.txt";
     private static final String LEGACY_MANIFEST = ".fxk-mods.txt";
@@ -93,6 +107,11 @@ public final class FxkContent {
         void onContentState(boolean ready, String status, int installedMods, int totalMods);
     }
 
+    public interface DownloadListener {
+        void onDownloadProgress(int percent, long downloaded, long total);
+        void onDownloadFinished(boolean success, String errorMessage);
+    }
+
     public static final class ModEntry {
         public final String fileName;
         public final String displayName;
@@ -106,13 +125,30 @@ public final class FxkContent {
     }
 
     private static final List<Listener> sListeners = new ArrayList<>();
+    private static final List<DownloadListener> sDownloadListeners = new ArrayList<>();
     private static volatile boolean sReady = false;
     private static volatile boolean sWorking = false;
-    private static volatile String sStatus = "Подготовка сборки…";
+    private static volatile boolean sDownloadingVisual = false;
+    private static volatile String sStatus = "Preparing build…";
     private static volatile int sInstalledMods = 0;
     private static volatile boolean sBootstrapDone = false;
+    private static volatile Context sAppContext = null;
 
     private FxkContent() {
+    }
+
+    public static Context getAppContext() {
+        return sAppContext;
+    }
+
+    private static String tr(int resId, Object... args) {
+        Context context = sAppContext;
+        if (context == null) return "";
+        try {
+            return context.getString(resId, args);
+        } catch (Throwable ignored) {
+            return "";
+        }
     }
 
     public static int getTotalModsCount() {
@@ -147,6 +183,7 @@ public final class FxkContent {
     public static synchronized void bootstrap(Context context) {
         if (sBootstrapDone) return;
         Context appContext = context.getApplicationContext();
+        sAppContext = appContext;
         if (Tools.DIR_GAME_NEW == null) Tools.initStorageConstants(appContext);
 
         try {
@@ -176,7 +213,7 @@ public final class FxkContent {
                     .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
                     .apply();
 
-            // Default offline account "dmead"
+            // Default offline account "steve"
             File accountDir = new File(Tools.DIR_ACCOUNT_NEW);
             if (!accountDir.exists()) accountDir.mkdirs();
             File accountFile = new File(accountDir, DEFAULT_ACCOUNT + ".json");
@@ -193,14 +230,24 @@ public final class FxkContent {
                 account.expiresAt = 0;
                 account.save();
             }
+            SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
+            boolean accountMigrated = prefs.getBoolean("fxk_account_steve_v2", false);
             String currentAccount = PojavProfile.getCurrentProfileName(appContext);
+            if (!accountMigrated) {
+                // Older FXK builds used "dmead" as the default offline nick. Migrate it once,
+                // without touching custom accounts.
+                if (LEGACY_DEFAULT_ACCOUNT.equals(currentAccount)) {
+                    PojavProfile.setCurrentProfile(appContext, DEFAULT_ACCOUNT);
+                    currentAccount = DEFAULT_ACCOUNT;
+                }
+                prefs.edit().putBoolean("fxk_account_steve_v2", true).apply();
+            }
             if (!Tools.isValidString(currentAccount)
                     || !new File(accountDir, currentAccount + ".json").isFile()) {
                 PojavProfile.setCurrentProfile(appContext, DEFAULT_ACCOUNT);
             }
 
             // PC launcher defaults
-            SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
             SharedPreferences.Editor editor = prefs.edit();
             boolean changed = false;
             if (!prefs.contains("allocation")) {
@@ -230,6 +277,7 @@ public final class FxkContent {
             LauncherPreferences.PREF_RENDERER = prefs.getString("renderer", "opengles2");
             LauncherPreferences.PREF_CUSTOM_JAVA_ARGS = prefs.getString("javaArgs", FxkOptimization.DEFAULT_JVM_ARGS);
 
+            FxkSkins.ensureConfig(gameDir);
             sBootstrapDone = true;
         } catch (Throwable throwable) {
             Log.e(TAG, "Bootstrap failed", throwable);
@@ -275,31 +323,240 @@ public final class FxkContent {
     }
 
     public static String formatBundleSize() {
-        long bytes = getInstalledModsBytes();
-        if (bytes <= 0) return "182.2 МБ";
-        return String.format(Locale.ROOT, "%.1f МБ", bytes / 1048576f);
+        return formatMegabytes(getInstalledModsBytes());
+    }
+
+    public static String formatMegabytes(long bytes) {
+        if (bytes <= 0) return "0 MB";
+        return String.format(Locale.ROOT, "%.1f MB", bytes / 1048576f);
     }
 
     public static String getFooterStats() {
-        return String.format(Locale.ROOT, "%s · Модов: %d из %d · %s",
+        String text = String.format(Locale.ROOT, "%s · %d/%d · %s",
                 MINECRAFT_VERSION, Math.min(countInstalledMods(getGameDir()), getTotalModsCount()),
                 getTotalModsCount(), formatBundleSize());
+        Context ctx = sAppContext;
+        if (ctx != null) {
+            try {
+                return ctx.getString(R.string.fxk_footer_stats_format, MINECRAFT_VERSION,
+                        Math.min(countInstalledMods(getGameDir()), getTotalModsCount()),
+                        getTotalModsCount(), formatBundleSize());
+            } catch (Throwable ignored) {
+            }
+        }
+        return text;
+    }
+
+    public static File getFxkVisualFile() {
+        return new File(getGameDir(), "mods/" + FXKVISUAL_NAME);
+    }
+
+    public static boolean isFxkVisualInstalled() {
+        File file = getFxkVisualFile();
+        return file.isFile() && file.length() == FXKVISUAL_SIZE;
+    }
+
+    public static boolean isDownloadingFxkVisual() {
+        return sDownloadingVisual;
+    }
+
+    private static String getReadyStatus() {
+        return isFxkVisualInstalled() ? tr(R.string.fxk_status_ready) : tr(R.string.fxk_status_ready_download);
+    }
+
+    /**
+     * Downloads FXKVisual-1.1.3.jar from the GitHub release when it is not present in mods/.
+     * Single-flight: concurrent callers are queued on the same download.
+     */
+    public static void downloadFxkVisualAsync(Context context, DownloadListener listener) {
+        final Context appContext = context.getApplicationContext();
+        sAppContext = appContext;
+        if (isFxkVisualInstalled()) {
+            if (listener != null) {
+                Tools.runOnUiThread(() -> {
+                    listener.onDownloadProgress(100, FXKVISUAL_SIZE, FXKVISUAL_SIZE);
+                    listener.onDownloadFinished(true, null);
+                });
+            }
+            return;
+        }
+        synchronized (sDownloadListeners) {
+            if (listener != null) sDownloadListeners.add(listener);
+            if (sDownloadingVisual) return;
+            sDownloadingVisual = true;
+        }
+        Thread thread = new Thread(() -> {
+            boolean success = false;
+            String error = null;
+            try {
+                downloadFxkVisual(appContext);
+                success = true;
+            } catch (Throwable throwable) {
+                Log.e(TAG, "FXKVisual download failed", throwable);
+                error = String.valueOf(throwable.getMessage());
+            }
+            final boolean finalSuccess = success;
+            final String finalError = error;
+            List<DownloadListener> copy;
+            synchronized (sDownloadListeners) {
+                sDownloadingVisual = false;
+                copy = new ArrayList<>(sDownloadListeners);
+                sDownloadListeners.clear();
+            }
+            Tools.runOnUiThread(() -> {
+                for (DownloadListener l : copy) {
+                    l.onDownloadFinished(finalSuccess, finalError);
+                }
+            });
+        }, "FXKVisual-Download");
+        thread.start();
+    }
+
+    private static void dispatchDownloadProgress(int percent, long downloaded, long total) {
+        List<DownloadListener> copy;
+        synchronized (sDownloadListeners) {
+            if (sDownloadListeners.isEmpty()) return;
+            copy = new ArrayList<>(sDownloadListeners);
+        }
+        Tools.runOnUiThread(() -> {
+            for (DownloadListener l : copy) {
+                l.onDownloadProgress(percent, downloaded, total);
+            }
+        });
+    }
+
+    private static void downloadFxkVisual(Context context) throws Exception {
+        File modsDir = new File(getGameDir(), "mods");
+        if (!modsDir.exists() && !modsDir.mkdirs()) throw new IOException("Cannot create mods folder");
+        File target = new File(modsDir, FXKVISUAL_NAME);
+        String url = FXKVISUAL_URL;
+        Exception firstError;
+        try {
+            downloadVisualFrom(url, target, context);
+            return;
+        } catch (Exception e) {
+            firstError = e;
+            Log.w(TAG, "Direct FXKVisual download failed, trying GitHub API", e);
+        }
+        try {
+            String resolved = resolveFxkViusalAssetUrl();
+            downloadVisualFrom(resolved, target, context);
+        } catch (Exception second) {
+            throw firstError != null ? firstError : second;
+        }
+    }
+
+    private static String resolveFxkViusalAssetUrl() throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(FXKVISUAL_RELEASE_API).openConnection();
+        try {
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("User-Agent", USER_AGENT);
+            connection.setRequestProperty("Accept", "application/vnd.github+json");
+            connection.setConnectTimeout(20000);
+            connection.setReadTimeout(30000);
+            int code = connection.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) throw new IOException("GitHub API HTTP " + code);
+            String body;
+            try (InputStream in = connection.getInputStream()) {
+                body = new String(readAllBytes(in, 4 * 1024 * 1024), StandardCharsets.UTF_8);
+            }
+            org.json.JSONObject release = new org.json.JSONObject(body);
+            org.json.JSONArray assets = release.optJSONArray("assets");
+            if (assets != null) {
+                for (int i = 0; i < assets.length(); i++) {
+                    org.json.JSONObject asset = assets.optJSONObject(i);
+                    if (asset == null) continue;
+                    if (FXKVISUAL_NAME.equals(asset.optString("name", ""))) {
+                        String url = asset.optString("browser_download_url", "");
+                        if (Tools.isValidString(url)) return url;
+                    }
+                }
+            }
+            throw new IOException("FXKVisual asset not found in release fxk-latest");
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static void downloadVisualFrom(String urlString, File target, Context context) throws Exception {
+        File temp = new File(target.getParentFile(), target.getName() + ".part");
+        if (temp.exists()) temp.delete();
+        HttpURLConnection connection = (HttpURLConnection) new URL(urlString).openConnection();
+        long total = FXKVISUAL_SIZE;
+        try {
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("User-Agent", USER_AGENT);
+            connection.setRequestProperty("Accept", "*/*");
+            connection.setConnectTimeout(20000);
+            connection.setReadTimeout(30000);
+            connection.setInstanceFollowRedirects(true);
+            int code = connection.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code);
+            long contentLength = connection.getContentLength();
+            if (contentLength > 0) total = contentLength;
+            long downloaded = 0;
+            int lastPercent = -1;
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            try (InputStream input = connection.getInputStream();
+                 OutputStream output = new FileOutputStream(temp)) {
+                byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, read);
+                    digest.update(buffer, 0, read);
+                    downloaded += read;
+                    int percent = total > 0 ? (int) Math.min(100, (downloaded * 100L) / total) : 0;
+                    if (percent != lastPercent) {
+                        lastPercent = percent;
+                        dispatchDownloadProgress(percent, downloaded, total);
+                    }
+                }
+            }
+            if (downloaded != FXKVISUAL_SIZE) {
+                throw new IOException("Unexpected FXKVisual size: " + downloaded + " (expected " + FXKVISUAL_SIZE + ")");
+            }
+            byte[] hash = digest.digest();
+            StringBuilder hex = new StringBuilder();
+            for (byte b : hash) hex.append(String.format(Locale.ROOT, "%02x", b & 0xff));
+            String actualHash = hex.toString();
+            if (Tools.isValidString(FXKVISUAL_SHA256) && !FXKVISUAL_SHA256.equalsIgnoreCase(actualHash)) {
+                throw new IOException("FXKVisual checksum mismatch");
+            }
+            if (target.exists()) target.delete();
+            if (!temp.renameTo(target)) {
+                try (InputStream in = new FileInputStream(temp);
+                     OutputStream out = new FileOutputStream(target)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                }
+                temp.delete();
+            }
+            if (!(target.isFile() && target.length() == FXKVISUAL_SIZE)) {
+                throw new IOException("FXKVisual was not saved correctly");
+            }
+            dispatchDownloadProgress(100, FXKVISUAL_SIZE, FXKVISUAL_SIZE);
+        } finally {
+            connection.disconnect();
+            if (temp.exists()) temp.delete();
+        }
     }
 
     /** Starts (or joins) the background extraction of the bundled PC instance. */
     public static void ensureContentAsync(Context context, Listener listener) {
-        if (listener != null) {
-            synchronized (sListeners) {
-                sListeners.add(listener);
-            }
-        }
+        sAppContext = context.getApplicationContext();
         if (sReady) {
             sInstalledMods = countInstalledMods(getGameDir());
-            sStatus = "Готово к запуску";
+            sStatus = getReadyStatus();
             if (listener != null) {
                 listener.onContentState(true, sStatus, sInstalledMods, getTotalModsCount());
             }
             return;
+        }
+        if (listener != null) {
+            synchronized (sListeners) {
+                sListeners.add(listener);
+            }
         }
         if (sWorking) {
             if (listener != null) {
@@ -317,8 +574,9 @@ public final class FxkContent {
                 ready = true;
             } catch (Throwable throwable) {
                 Log.e(TAG, "Bundle extraction failed", throwable);
-                status = "Ошибка распаковки: " + String.valueOf(throwable.getMessage());
+                status = tr(R.string.fxk_status_error, String.valueOf(throwable.getMessage()));
             }
+            FxkSkins.ensureConfig(getGameDir());
             sWorking = false;
             sReady = ready;
             sStatus = status;
@@ -347,14 +605,15 @@ public final class FxkContent {
         if (!modsDir.exists() && !modsDir.mkdirs()) throw new IOException("Не удалось создать папку mods");
 
         if (isBundleCurrent(gameDir, modsDir, disabledDir, marker)) {
-            publishProgress("Готово к запуску", 100);
-            return "Готово к запуску";
+            String ready = getReadyStatus();
+            publishProgress(ready, 100);
+            return ready;
         }
 
         sReady = false;
-        publishProgress("Подготовка сборки… 0%", 0);
+        publishProgress(tr(R.string.fxk_status_preparing), 0);
 
-        // Remove old Realme C35 mods and any duplicates from previous installations.
+        // Remove old mods that are not part of the bundle and any duplicates from previous installations.
         File legacyManifest = new File(modsDir, LEGACY_MANIFEST);
         if (legacyManifest.exists()) legacyManifest.delete();
         cleanOldJars(modsDir);
@@ -364,13 +623,14 @@ public final class FxkContent {
         List<String> files = new ArrayList<>();
         collectAssetFiles(assets, "fxk/content", "", files);
         Collections.sort(files);
-        final long totalBytes = FXKVISUAL_SIZE + 43737138L;
+        final long totalBytes = BUNDLED_CONTENT_BYTES;
         long doneBytes = 0;
         int lastPercent = -1;
         final int updateEvery = 512 * 1024;
         int sinceUpdate = 0;
 
         for (String rel : files) {
+            if (rel.startsWith("mods/" + FXKVISUAL_NAME)) continue;
             File dest = new File(gameDir, rel);
             File parent = dest.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
@@ -382,15 +642,9 @@ public final class FxkContent {
                 int percent = (int) Math.min(99, (doneBytes * 100L) / totalBytes);
                 if (percent != lastPercent) {
                     lastPercent = percent;
-                    publishProgress("Распаковка сборки… " + percent + "%", percent);
+                    publishProgress(tr(R.string.fxk_status_unpacking, percent), percent);
                 }
             }
-        }
-
-        // FXKVisual is the biggest file: copy it last so the progress bar reaches 100% smoothly.
-        File fxkVisual = new File(modsDir, FXKVISUAL_NAME);
-        if (!(fxkVisual.isFile() && fxkVisual.length() == FXKVISUAL_SIZE)) {
-            copyAsset(assets, "fxk/content/mods/" + FXKVISUAL_NAME, fxkVisual);
         }
 
         // Android compatibility: CWB only changes desktop window borders through GLFW/JNA and is
@@ -399,8 +653,9 @@ public final class FxkContent {
         applyCompatibilityPatches(modsDir, disabledDir);
 
         writeBytes(marker, (BUNDLE_VERSION + "\n").getBytes(StandardCharsets.UTF_8));
-        publishProgress("Готово к запуску", 100);
-        return "Готово к запуску";
+        String ready = getReadyStatus();
+        publishProgress(ready, 100);
+        return ready;
     }
 
     private static boolean isBundleCurrent(File gameDir, File modsDir, File disabledDir, File marker) {
@@ -411,8 +666,6 @@ public final class FxkContent {
         } catch (IOException e) {
             return false;
         }
-        File fxkVisual = new File(modsDir, FXKVISUAL_NAME);
-        if (!(fxkVisual.isFile() && fxkVisual.length() == FXKVISUAL_SIZE)) return false;
         for (String name : BUNDLED_OTHER_MODS) {
             boolean present = new File(modsDir, name).isFile()
                     || new File(disabledDir, name + ".disabled").isFile();
@@ -425,12 +678,43 @@ public final class FxkContent {
         if (dir == null || !dir.isDirectory()) return;
         File[] files = dir.listFiles();
         if (files == null) return;
+        Set<String> expected = new HashSet<>(Arrays.asList(BUNDLED_OTHER_MODS));
+        expected.add(FXKVISUAL_NAME);
+        // Only remove old duplicates of bundled mods and temp files. Mods downloaded by the
+        // user from Modrinth (or copied manually) must survive a bundle re-unpack.
+        Set<String> managedPrefixes = new HashSet<>();
+        for (String name : BUNDLED_OTHER_MODS) {
+            String lower = name.toLowerCase(Locale.ROOT);
+            int cut = lower.length();
+            for (int i = 0; i < lower.length(); i++) {
+                char c = lower.charAt(i);
+                if (c == '-' || c == '_') {
+                    cut = i;
+                    break;
+                }
+            }
+            if (cut > 0) managedPrefixes.add(lower.substring(0, cut));
+        }
         for (File file : files) {
-            String lower = file.getName().toLowerCase(Locale.ROOT);
-            if (lower.endsWith(".jar") || lower.endsWith(".jar.disabled") || lower.endsWith(".part")) {
-                // Keep a valid copy of FXKVisual to avoid re-copying 147 MB during migration.
-                if (file.getName().equals(FXKVISUAL_NAME) && file.length() == FXKVISUAL_SIZE) continue;
+            String name = file.getName();
+            String lower = name.toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".part")) {
                 file.delete();
+                continue;
+            }
+            String jarName = name.endsWith(".disabled")
+                    ? name.substring(0, name.length() - ".disabled".length()) : name;
+            if (expected.contains(jarName)) {
+                // Keep bundled mods (and a valid copy of FXKVisual to avoid re-downloading 147 MB).
+                continue;
+            }
+            String lowerJar = jarName.toLowerCase(Locale.ROOT);
+            if (!lowerJar.endsWith(".jar")) continue;
+            for (String prefix : managedPrefixes) {
+                if (lowerJar.startsWith(prefix + "-") || lowerJar.startsWith(prefix + "_")) {
+                    file.delete();
+                    break;
+                }
             }
         }
     }
@@ -539,6 +823,33 @@ public final class FxkContent {
         }
     }
 
+    private static byte[] readAllBytes(InputStream in, int maxBytes) throws IOException {
+        try (InputStream input = in; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[16384];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                if (out.size() + read > maxBytes) throw new IOException("Response is too large");
+                out.write(buffer, 0, read);
+            }
+            return out.toByteArray();
+        }
+    }
+
+    /** Opens an external link safely from any context. */
+    public static void openUrl(Context context, String url) {
+        try {
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(url));
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Throwable throwable) {
+            try {
+                android.widget.Toast.makeText(context, R.string.fxk_tg_error, android.widget.Toast.LENGTH_LONG).show();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
     private static void writeBytes(File file, byte[] data) throws IOException {
         File parent = file.getParentFile();
         if (parent != null && !parent.exists()) parent.mkdirs();
@@ -556,12 +867,36 @@ public final class FxkContent {
         File gameDir = getGameDir();
         File modsDir = new File(gameDir, "mods");
         File disabledDir = new File(gameDir, DISABLED_DIR);
+        Set<String> known = new HashSet<>();
         for (String name : getExpectedJarNames()) {
+            known.add(name);
             boolean enabled = new File(modsDir, name).isFile();
             boolean disabled = new File(disabledDir, name + ".disabled").isFile();
             if (!enabled && !disabled) continue;
             String display = name.endsWith(".jar") ? name.substring(0, name.length() - 4) : name;
             entries.add(new ModEntry(name, display, enabled));
+        }
+        // Mods installed from Modrinth or copied manually by the user.
+        File[] modFiles = modsDir.listFiles();
+        if (modFiles != null) {
+            for (File file : modFiles) {
+                String name = file.getName();
+                if (!file.isFile() || !name.toLowerCase(Locale.ROOT).endsWith(".jar")) continue;
+                if (known.contains(name)) continue;
+                known.add(name);
+                entries.add(new ModEntry(name, name.substring(0, name.length() - 4), true));
+            }
+        }
+        File[] disabledFiles = disabledDir.listFiles();
+        if (disabledFiles != null) {
+            for (File file : disabledFiles) {
+                String name = file.getName();
+                if (!file.isFile() || !name.endsWith(".disabled")) continue;
+                String jarName = name.substring(0, name.length() - ".disabled".length());
+                if (!jarName.toLowerCase(Locale.ROOT).endsWith(".jar") || known.contains(jarName)) continue;
+                known.add(jarName);
+                entries.add(new ModEntry(jarName, jarName.substring(0, jarName.length() - 4), false));
+            }
         }
         Collections.sort(entries, new Comparator<ModEntry>() {
             @Override
@@ -578,6 +913,18 @@ public final class FxkContent {
 
     public static List<String> listShaderPacks() {
         return listFolderContent(new File(getGameDir(), "shaderpacks"), true);
+    }
+
+    public static List<String> listModpacks() {
+        List<String> names = new ArrayList<>();
+        File[] files = new File(getGameDir(), "modpacks").listFiles();
+        if (files == null) return names;
+        for (File file : files) {
+            String name = file.getName();
+            if (file.isFile() && !name.startsWith(".") && !name.endsWith(".part")) names.add(name);
+        }
+        Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+        return names;
     }
 
     private static List<String> listFolderContent(File dir, boolean zipOnly) {

@@ -9,6 +9,7 @@
 
     <!-- ==================== SIDEBAR ==================== -->
     <LinearLayout
+        android:id="@+id/fxk_sidebar"
         android:layout_width="148dp"
         android:layout_height="match_parent"
         android:background="@drawable/fxk_sidebar_bg"
@@ -254,18 +255,24 @@
                 android:textSize="11sp" />
 
             <TextView
+                android:id="@+id/fxk_dev_tg"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:maxLines="1"
                 android:text="@string/fxk_dev_tg"
-                android:textColor="@color/fxk_text_muted"
+                android:textColor="@color/fxk_accent_soft"
                 android:textSize="8sp" />
 
             <TextView
+                android:id="@+id/fxk_lang_chip"
                 android:layout_width="wrap_content"
                 android:layout_height="21dp"
                 android:background="@drawable/fxk_chip"
+                android:clickable="true"
+                android:focusable="true"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingStart="7dp"
@@ -289,12 +296,14 @@
                 android:orientation="vertical">
 
                 <FrameLayout
+                    android:id="@+id/fxk_hero_card"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:background="@drawable/fxk_card_dark"
                     android:clipToOutline="true">
 
                     <ImageView
+                        android:id="@+id/fxk_hero_image"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:importantForAccessibility="no"
@@ -302,6 +311,7 @@
                         android:src="@drawable/fxk_hero" />
 
                     <View
+                        android:id="@+id/fxk_hero_overlay_view"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/fxk_hero_overlay" />
@@ -359,6 +369,7 @@
 
                             <!-- RAM control -->
                             <LinearLayout
+                                android:id="@+id/fxk_memory_box"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -420,6 +431,7 @@
 
                             <!-- Version card -->
                             <LinearLayout
+                                android:id="@+id/fxk_version_card"
                                 android:layout_width="165dp"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="7dp"

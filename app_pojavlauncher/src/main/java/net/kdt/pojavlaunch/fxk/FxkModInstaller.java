@@ -1,6 +1,9 @@
 package net.kdt.pojavlaunch.fxk;
 
+import android.content.Context;
+
 import net.kdt.pojavlaunch.JMinecraftVersionList;
+import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.value.DependentLibrary;
 
@@ -21,13 +24,19 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Installs lightweight optimization mods from Modrinth into <gameDir>/mods.
@@ -55,8 +64,67 @@ public final class FxkModInstaller {
 
     private static final String USER_AGENT = "FXK-Launcher/1.0 (Android; Realme C35 Max FPS; Modrinth installer)";
     private static final String API_BASE = "https://api.modrinth.com/v2/project/";
+    private static final String API_V2 = "https://api.modrinth.com/v2/";
     /** Tracks which jar belongs to which Modrinth slug so old versions can be replaced cleanly. */
     private static final String MANIFEST_FILE = ".fxk-mods.txt";
+
+    public interface SearchCallback {
+        void onResult(List<ProjectInfo> results, String error);
+    }
+
+    public interface VersionsCallback {
+        void onResult(List<VersionInfo> versions, String error);
+    }
+
+    /** Content types available in the Modrinth catalog of each launcher tab. */
+    public enum ContentKind {
+        MOD("mods", "mod", ".jar"),
+        RESOURCEPACK("resourcepacks", "resourcepack", ".zip"),
+        SHADER("shaderpacks", "shader", ".zip"),
+        MODPACK("modpacks", "modpack", ".mrpack");
+
+        public final String directory;
+        public final String projectType;
+        public final String extension;
+
+        ContentKind(String directory, String projectType, String extension) {
+            this.directory = directory;
+            this.projectType = projectType;
+            this.extension = extension;
+        }
+    }
+
+    public static final class ProjectInfo {
+        public String id;
+        public String slug;
+        public String title;
+        public String description;
+        public String author;
+        public String iconUrl;
+        public String projectType;
+        public long downloads;
+        public int followers;
+    }
+
+    public static final class VersionInfo {
+        public String id;
+        public String projectId;
+        public String name;
+        public String versionNumber;
+        public String versionType;
+        public String fileName;
+        public String downloadUrl;
+        public long size;
+        public List<String> gameVersions = new ArrayList<>();
+        public List<String> loaders = new ArrayList<>();
+        public JSONArray dependencies;
+
+        public String displayName() {
+            String base = (versionNumber != null && !versionNumber.isEmpty()) ? versionNumber : (name != null ? name : "?");
+            String type = versionType == null || versionType.isEmpty() ? "release" : versionType;
+            return base + " · " + type;
+        }
+    }
     private static final String[] FABRIC_MODS = {
             "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast"
     };
@@ -159,6 +227,423 @@ public final class FxkModInstaller {
             // Unknown version scheme
         }
         return null;
+    }
+
+    // =============================================================================================
+    // Modrinth catalog (mods, resourcepacks, shaders, modpacks)
+    // =============================================================================================
+
+    public static void searchAsync(String query, ContentKind kind, String loader, String mcVersion,
+                                   int limit, int offset, SearchCallback callback) {
+        Thread thread = new Thread(() -> {
+            List<ProjectInfo> results = null;
+            String error = null;
+            try {
+                results = searchProjects(query, kind, loader, mcVersion, limit, offset);
+            } catch (Throwable throwable) {
+                error = String.valueOf(throwable.getMessage());
+            }
+            final List<ProjectInfo> finalResults = results;
+            final String finalError = error;
+            Tools.runOnUiThread(() -> callback.onResult(finalResults, finalError));
+        }, "FXK-ModrinthSearch");
+        thread.start();
+    }
+
+    public static List<ProjectInfo> searchProjects(String query, ContentKind kind, String loader,
+                                                   String mcVersion, int limit, int offset) throws Exception {
+        JSONArray facets = new JSONArray();
+        facets.put(new JSONArray().put("project_type:" + kind.projectType));
+        if (kind == ContentKind.MOD) {
+            if (mcVersion != null && !mcVersion.isEmpty()) {
+                facets.put(new JSONArray().put("versions:" + mcVersion));
+            }
+            if (loader != null && !loader.isEmpty()) {
+                facets.put(new JSONArray().put("categories:" + loader));
+            }
+        }
+        String q = query == null ? "" : query.trim();
+        String index = q.isEmpty() ? "downloads" : "relevance";
+        String url = API_V2 + "search?limit=" + limit + "&offset=" + offset
+                + "&index=" + index
+                + "&query=" + encode(q)
+                + "&facets=" + encode(facets.toString());
+        String body = httpGet(url);
+        JSONObject root = new JSONObject(body);
+        JSONArray hits = root.optJSONArray("hits");
+        List<ProjectInfo> results = new ArrayList<>();
+        if (hits == null) return results;
+        for (int i = 0; i < hits.length(); i++) {
+            JSONObject hit = hits.optJSONObject(i);
+            if (hit == null) continue;
+            ProjectInfo info = new ProjectInfo();
+            info.id = hit.optString("project_id", hit.optString("id", ""));
+            if (info.id == null || info.id.isEmpty()) continue;
+            info.slug = hit.optString("slug", "");
+            info.title = hit.optString("title", info.slug);
+            info.description = hit.optString("description", "");
+            info.author = hit.optString("author", "");
+            info.iconUrl = hit.optString("icon_url", "");
+            info.projectType = hit.optString("project_type", kind.projectType);
+            info.downloads = hit.optLong("downloads", 0);
+            info.followers = hit.optInt("follows", 0);
+            results.add(info);
+        }
+        return results;
+    }
+
+    public static void listVersionsAsync(String projectId, ContentKind kind, String loader,
+                                         String mcVersion, VersionsCallback callback) {
+        Thread thread = new Thread(() -> {
+            List<VersionInfo> versions = null;
+            String error = null;
+            try {
+                versions = listVersions(projectId, kind, loader, mcVersion);
+            } catch (Throwable throwable) {
+                error = String.valueOf(throwable.getMessage());
+            }
+            final List<VersionInfo> finalVersions = versions;
+            final String finalError = error;
+            Tools.runOnUiThread(() -> callback.onResult(finalVersions, finalError));
+        }, "FXK-ModrinthVersions");
+        thread.start();
+    }
+
+    public static List<VersionInfo> listVersions(String projectId, ContentKind kind, String loader,
+                                                 String mcVersion) throws Exception {
+        StringBuilder url = new StringBuilder(API_BASE).append(encode(projectId)).append("/version");
+        if (kind == ContentKind.MOD) {
+            List<String> params = new ArrayList<>();
+            if (loader != null && !loader.isEmpty()) {
+                params.add("loaders=" + encode("[\"" + loader + "\"]"));
+            }
+            if (mcVersion != null && !mcVersion.isEmpty()) {
+                params.add("game_versions=" + encode("[\"" + mcVersion + "\"]"));
+            }
+            if (!params.isEmpty()) {
+                url.append('?');
+                for (int i = 0; i < params.size(); i++) {
+                    if (i > 0) url.append('&');
+                    url.append(params.get(i));
+                }
+            }
+        }
+        String body = httpGet(url.toString());
+        JSONArray array = new JSONArray(body);
+        List<VersionInfo> result = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject object = array.optJSONObject(i);
+            if (object == null) continue;
+            VersionInfo version = parseVersion(object, kind);
+            if (version != null) result.add(version);
+        }
+        final String targetMc = mcVersion;
+        if (kind != ContentKind.MOD && targetMc != null && !targetMc.isEmpty()) {
+            Collections.sort(result, new Comparator<VersionInfo>() {
+                @Override
+                public int compare(VersionInfo a, VersionInfo b) {
+                    boolean ca = a.gameVersions.contains(targetMc);
+                    boolean cb = b.gameVersions.contains(targetMc);
+                    if (ca == cb) return 0;
+                    return ca ? -1 : 1;
+                }
+            });
+        }
+        return result;
+    }
+
+    private static VersionInfo parseVersion(JSONObject object, ContentKind kind) throws JSONException {
+        JSONObject file = pickPrimaryFileObj(object, kind);
+        if (file == null) return null;
+        VersionInfo version = new VersionInfo();
+        version.id = object.optString("id", "");
+        version.projectId = object.optString("project_id", "");
+        version.name = object.optString("name", "");
+        version.versionNumber = object.optString("version_number", "");
+        version.versionType = object.optString("version_type", "release");
+        version.fileName = sanitizeFileName(file.optString("filename", ""));
+        version.downloadUrl = file.optString("url", "");
+        version.size = file.optLong("size", 0);
+        JSONArray loaders = object.optJSONArray("loaders");
+        if (loaders != null) {
+            for (int i = 0; i < loaders.length(); i++) version.loaders.add(loaders.optString(i));
+        }
+        JSONArray gameVersions = object.optJSONArray("game_versions");
+        if (gameVersions != null) {
+            for (int i = 0; i < gameVersions.length(); i++) version.gameVersions.add(gameVersions.optString(i));
+        }
+        version.dependencies = object.optJSONArray("dependencies");
+        if (version.downloadUrl == null || version.downloadUrl.isEmpty() || version.fileName.isEmpty()) return null;
+        return version;
+    }
+
+    private static JSONObject pickPrimaryFileObj(JSONObject version, ContentKind kind) {
+        JSONArray files = version.optJSONArray("files");
+        if (files == null || files.length() == 0) return null;
+        JSONObject selected = null;
+        for (int i = 0; i < files.length(); i++) {
+            JSONObject candidate = files.optJSONObject(i);
+            if (candidate == null) continue;
+            String url = candidate.optString("url", "");
+            String name = sanitizeFileName(candidate.optString("filename", ""));
+            if (url.isEmpty() || name.isEmpty()) continue;
+            if (!matchesKind(name, kind)) continue;
+            selected = candidate;
+            if (candidate.optBoolean("primary", false)) break;
+        }
+        if (selected == null) {
+            // Some resourcepacks/shaders do not use the expected extension; fall back to first file.
+            if (kind == ContentKind.MOD || kind == ContentKind.MODPACK) return null;
+            for (int i = 0; i < files.length(); i++) {
+                JSONObject candidate = files.optJSONObject(i);
+                if (candidate == null) continue;
+                if (candidate.optString("url", "").isEmpty() || candidate.optString("filename", "").isEmpty()) continue;
+                selected = candidate;
+                if (candidate.optBoolean("primary", false)) break;
+            }
+        }
+        return selected;
+    }
+
+    private static boolean matchesKind(String fileName, ContentKind kind) {
+        String lower = fileName.toLowerCase(Locale.ROOT);
+        if (kind == ContentKind.MOD) return lower.endsWith(".jar") && !lower.endsWith("-sources.jar");
+        return lower.endsWith(kind.extension);
+    }
+
+    public static void installVersionAsync(Context context, VersionInfo version, ContentKind kind,
+                                           String loader, String mcVersion, Callback callback) {
+        final Context appContext = context.getApplicationContext();
+        if (!RUNNING.compareAndSet(false, true)) {
+            callback.onFinished(getString(appContext, R.string.fxk_install_busy), false);
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            String message;
+            boolean success = false;
+            try {
+                message = installVersion(appContext, FxkContent.getGameDir(), version, kind, loader, mcVersion);
+                success = true;
+            } catch (Throwable throwable) {
+                message = appContext.getString(R.string.fxk_catalog_install_error,
+                        String.valueOf(throwable.getMessage()));
+            } finally {
+                RUNNING.set(false);
+            }
+            final String finalMessage = message;
+            final boolean finalSuccess = success;
+            Tools.runOnUiThread(() -> callback.onFinished(finalMessage, finalSuccess));
+        }, "FXK-ModrinthInstall");
+        thread.start();
+    }
+
+    private static String getString(Context context, int resId) {
+        try {
+            return context.getString(resId);
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    private static String installVersion(Context context, File gameDir, VersionInfo version,
+                                         ContentKind kind, String loader, String mcVersion) throws Exception {
+        if (version == null || version.downloadUrl == null || version.downloadUrl.isEmpty()) {
+            throw new IOException("Нет файла для скачивания");
+        }
+        if (kind == ContentKind.MOD) {
+            Set<String> visited = new HashSet<>();
+            List<String> installed = new ArrayList<>();
+            installModRecursive(context, gameDir, version, loader, mcVersion, visited, installed, 0);
+            String names = join(installed);
+            return context.getString(R.string.fxk_catalog_installed, names);
+        }
+        File destDir = new File(gameDir, kind.directory);
+        if (!destDir.exists() && !destDir.mkdirs()) throw new IOException("Не удалось создать папку " + kind.directory);
+        String fileName = sanitizeFileName(version.fileName);
+        if (fileName.isEmpty()) fileName = sanitizeFileName(version.id) + kind.extension;
+        if (!fileName.toLowerCase(Locale.ROOT).endsWith(kind.extension)) fileName += kind.extension;
+        if (FxkContent.FXKVISUAL_NAME.equals(fileName)) throw new IOException("Защищённый файл");
+        File destination = new File(destDir, fileName);
+        Map<String, String> manifest = loadManifest(destDir);
+        String key = version.projectId != null && !version.projectId.isEmpty() ? version.projectId : version.id;
+        String oldName = key == null ? null : manifest.get(key);
+        if (oldName != null && !oldName.equals(fileName)) {
+            File oldFile = new File(destDir, oldName);
+            if (oldFile.isFile()) oldFile.delete();
+        }
+        if (!(destination.isFile() && destination.length() > 0 && (version.size <= 0 || destination.length() == version.size))) {
+            downloadFile(version.downloadUrl, destination);
+        }
+        if (key != null && !key.isEmpty() && !fileName.equals(oldName)) {
+            manifest.put(key, fileName);
+            saveManifest(destDir, manifest);
+        }
+        if (kind == ContentKind.MODPACK) {
+            int mods = installModpackMods(gameDir, destination);
+            return context.getString(R.string.fxk_modpack_installed, version.name, fileName, mods);
+        }
+        return context.getString(R.string.fxk_catalog_installed, fileName);
+    }
+
+    private static void installModRecursive(Context context, File gameDir, VersionInfo version,
+                                            String loader, String mcVersion, Set<String> visited,
+                                            List<String> installed, int depth) throws Exception {
+        if (version == null || version.id == null || version.id.isEmpty()) return;
+        if (!visited.add(version.id)) return;
+        File modsDir = new File(gameDir, "mods");
+        if (!modsDir.exists() && !modsDir.mkdirs()) throw new IOException("Не удалось создать папку mods");
+        String fileName = sanitizeFileName(version.fileName);
+        if (!fileName.toLowerCase(Locale.ROOT).endsWith(".jar")) {
+            throw new IOException("Файл не является .jar: " + fileName);
+        }
+        if (FxkContent.FXKVISUAL_NAME.equals(fileName)) throw new IOException("Защищённый файл");
+        File destination = new File(modsDir, fileName);
+        // Replace a previously installed version of the same Modrinth project.
+        Map<String, String> manifest = loadManifest(modsDir);
+        String key = version.projectId != null && !version.projectId.isEmpty() ? version.projectId : version.id;
+        String oldName = manifest.get(key);
+        if (oldName != null && !oldName.equals(fileName)) {
+            File oldFile = new File(modsDir, oldName);
+            if (oldFile.isFile()) oldFile.delete();
+        }
+        if (!(destination.isFile() && destination.length() > 0)) {
+            downloadFile(version.downloadUrl, destination);
+        }
+        if (!fileName.equals(oldName)) {
+            manifest.put(key, fileName);
+            saveManifest(modsDir, manifest);
+        }
+        String label = version.name != null && !version.name.isEmpty() ? version.name : fileName;
+        installed.add(label);
+
+        if (depth >= 4 || version.dependencies == null) return;
+        for (int i = 0; i < version.dependencies.length(); i++) {
+            JSONObject dep = version.dependencies.optJSONObject(i);
+            if (dep == null) continue;
+            if (!"required".equals(dep.optString("dependency_type", ""))) continue;
+            try {
+                String depVersionId = dep.optString("version_id", "");
+                if (depVersionId != null && (depVersionId.isEmpty() || "null".equals(depVersionId))) depVersionId = null;
+                if (depVersionId != null) {
+                    VersionInfo depVersion = fetchVersionById(depVersionId, ContentKind.MOD);
+                    if (depVersion != null) {
+                        installModRecursive(context, gameDir, depVersion, loader, mcVersion, visited, installed, depth + 1);
+                    }
+                } else {
+                    String depProject = dep.optString("project_id", "");
+                    if (depProject == null || depProject.isEmpty() || "null".equals(depProject)) continue;
+                    List<VersionInfo> versions = listVersions(depProject, ContentKind.MOD, loader, mcVersion);
+                    VersionInfo pick = null;
+                    for (VersionInfo candidate : versions) {
+                        if ("release".equals(candidate.versionType)) {
+                            pick = candidate;
+                            break;
+                        }
+                    }
+                    if (pick == null && !versions.isEmpty()) pick = versions.get(0);
+                    if (pick != null) {
+                        installModRecursive(context, gameDir, pick, loader, mcVersion, visited, installed, depth + 1);
+                    }
+                }
+            } catch (Throwable ignored) {
+                // A missing optional dependency must not fail the main mod download.
+            }
+        }
+    }
+
+    private static VersionInfo fetchVersionById(String versionId, ContentKind kind) throws Exception {
+        String body = httpGet(API_V2 + "version/" + encode(versionId));
+        JSONObject object = new JSONObject(body);
+        return parseVersion(object, kind);
+    }
+
+    private static int installModpackMods(File gameDir, File archive) throws Exception {
+        List<String> paths = new ArrayList<>();
+        List<String> urls = new ArrayList<>();
+        try (ZipFile zip = new ZipFile(archive)) {
+            ZipEntry entry = zip.getEntry("modrinth.index.json");
+            if (entry == null) return 0;
+            byte[] data;
+            try (InputStream in = zip.getInputStream(entry)) {
+                data = readAllBytes(in, 4 * 1024 * 1024);
+            }
+            JSONObject index = new JSONObject(new String(data, StandardCharsets.UTF_8));
+            JSONArray files = index.optJSONArray("files");
+            if (files == null) return 0;
+            for (int i = 0; i < files.length(); i++) {
+                JSONObject file = files.optJSONObject(i);
+                if (file == null) continue;
+                JSONObject env = file.optJSONObject("env");
+                if (env != null && "unsupported".equals(env.optString("client", ""))) continue;
+                String path = file.optString("path", "");
+                if (!path.startsWith("mods/") || !path.toLowerCase(Locale.ROOT).endsWith(".jar")) continue;
+                JSONArray downloads = file.optJSONArray("downloads");
+                if (downloads == null || downloads.length() == 0) continue;
+                String url = downloads.optString(0, "");
+                if (url.isEmpty()) continue;
+                String name = sanitizeFileName(path.substring(path.lastIndexOf('/') + 1));
+                if (name.isEmpty() || FxkContent.FXKVISUAL_NAME.equals(name)) continue;
+                paths.add(name);
+                urls.add(url);
+            }
+        }
+        File modsDir = new File(gameDir, "mods");
+        if (!modsDir.exists() && !modsDir.mkdirs()) throw new IOException("Не удалось создать папку mods");
+        int installed = 0;
+        for (int i = 0; i < paths.size(); i++) {
+            File destination = new File(modsDir, paths.get(i));
+            if (destination.isFile() && destination.length() > 0) continue;
+            try {
+                downloadFile(urls.get(i), destination);
+                installed++;
+            } catch (Throwable ignored) {
+                // Skip files that cannot be downloaded; the archive is still saved in modpacks/
+            }
+        }
+        return installed;
+    }
+
+    private static byte[] readAllBytes(InputStream in, int maxBytes) throws IOException {
+        try (InputStream input = in; java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[16384];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                if (out.size() + read > maxBytes) throw new IOException("Response is too large");
+                out.write(buffer, 0, read);
+            }
+            return out.toByteArray();
+        }
+    }
+
+    private static String httpGet(String urlString) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(urlString).openConnection();
+        try {
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("User-Agent", USER_AGENT);
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Accept-Encoding", "identity");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(25000);
+            connection.setInstanceFollowRedirects(true);
+            int code = connection.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) {
+                throw new IOException("Modrinth HTTP " + code);
+            }
+            StringBuilder builder = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                char[] buffer = new char[4096];
+                int read;
+                while ((read = reader.read(buffer)) != -1) builder.append(buffer, 0, read);
+            }
+            return builder.toString();
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static String encode(String value) throws IOException {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8.name());
     }
 
     public static void installAsync(File gameDir, Target target, Callback callback) {

@@ -7,7 +7,7 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 - Только горизонтальная ориентация (`sensorLandscape`)
 - PC-интерфейс FXK Visuals: тёмное «жидкое стекло», сайдбар (Главная / Моды / Ресурспаки / Шейдеры / Сборки / Скины), приветствие, карточка сборки с ползунком ОЗУ, нижняя панель с кнопкой «Играть»
 - Одна версия: `1.21.4 Minecraft | FXK Visuals Fabric` (Fabric Loader 0.20.1, Minecraft 1.21.4, Java 21)
-- Все 34 мода из PC-сборки, конфиги, ресурспаки, шейдеры, `options.txt` и `servers.dat` встроены в APK
+- 33 мода из PC-сборки, конфиги, ресурспаки, шейдеры, `options.txt` и `servers.dat` встроены в APK; `FXKVisual-1.1.3.jar` (147 МБ) докачивается при первом нажатии «Играть»
 - Иконка приложения взята из PC-лаунчера
 - Встроенные JRE 8 / 17 / 21 (arm64)
 
@@ -18,44 +18,58 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 | Сборка | `1.21.4 Minecraft | FXK Visuals Fabric` |
 | Память | 6144 МБ (6 ГБ), меняется ползунком на главной |
 | Разрешение | 100% |
-| Аккаунт | офлайн-профиль `dmead` (можно добавить Microsoft во всплывающем меню сверху) |
+| Аккаунт | офлайн-профиль `steve` (можно добавить Microsoft во всплывающем меню сверху) |
+| Тема | FXK Purple (как в PC-версии) |
+| Фон | FXK Hero (как в PC-версии) |
+| Язык | системный (можно выбрать язык в настройках или по чипу языка сверху) |
 | JVM | G1GC: `MaxGCPauseMillis=40`, `G1HeapRegionSize=8M`, `G1ReservePercent=20`, `ParallelGCThreads=4`, `ConcGCThreads=2`, `UseStringDeduplication`, `DisableExplicitGC` |
 | Рендер | авто: LTW/ANGLE (`opengles3_ltw`) для 1.17+, иначе GL4ES (`opengles2`); Zink не выбирается автоматически |
 
 ## Встроенная PC-сборка
 
-При первом запуске лаунчер создаёт единственный профиль, офлайн-аккаунт `dmead` и распаковывает в папку игры содержимое `assets/fxk/content`:
+При первом запуске лаунчер создаёт единственный профиль, офлайн-аккаунт `steve` (старый профиль `dmead` один раз мигрируется на `steve`, свои аккаунты не трогаются) и распаковывает в папку игры содержимое `assets/fxk/content`:
 
-- 33 мода + `FXKVisual-1.1.3.jar` (всего 34);
+- 33 мода (Fabric API, Sodium, Lithium, Iris, ModernFix, C2ME, Krypton, ViaFabricPlus, CustomSkinLoader и др.);
 - `config/` (Sodium, Iris, ModernFix, cwb, zakoopt и др.), `CustomSkinLoader/`, `fxkvisual/`;
 - `resourcepacks/Realistic_Minecraft_Pack`, `shaderpacks/FXK-Potato-60FPS.zip` и `MakeUp-UltraFast-9.6.zip`;
 - `options.txt`, `servers.dat`.
 
-`FXKVisual-1.1.3.jar` (147 МБ) хранится в репозитории тремя частями в `app_pojavlauncher/fxkvisual-asset/` и автоматически собирается Gradle-задачей `assembleFxkVisual` перед сборкой APK.
+`FXKVisual-1.1.3.jar` (147 МБ) не входит в APK: он хранится в репозитории тремя частями в `app_pojavlauncher/fxkvisual-asset/`, CI собирает его задачей `assembleFxkVisual` и прикрепляет к релизу `fxk-latest` рядом с APK. При нажатии «Играть» лаунчер сам скачивает мод в `mods/FXKVisual-1.1.3.jar` с проверкой размера и SHA-256 (запасной вариант — через GitHub API релиза), показывает прогресс и только потом запускает игру. Скачанный файл сохраняется между запусками.
+
+## Возможности
+
+- **Моды, ресурспаки, шейдеры, сборки** — в каждом разделе есть переключатель «Установленные / Modrinth»: поиск по каталогу Modrinth и установка в нужную папку (`mods/`, `resourcepacks/`, `shaderpacks/`, `modpacks/`). Для модов фильтр Fabric 1.21.4, обязательные зависимости подтягиваются автоматически, старая версия того же проекта заменяется. Модпаки `.mrpack` сохраняются в `modpacks/`, а их моды из `modrinth.index.json` скачиваются в `mods/`.
+- **Скины** — установка своего скина из PNG (64×64, 64×32 и HD-кратные, проверяется формат PNG) или по нику с Ely.by. Скин сохраняется в `CustomSkinLoader/LocalSkin/skins/<ник>.png`, `LocalSkin` поднят первым в списке загрузки CustomSkinLoader, так что установленный скин всегда имеет приоритет. Можно удалить локальный скин.
+- **Внешний вид** — «Настройки → Темы, фон и язык»: темы FXK Purple (PC), Neon Rose, Ocean Blue, Emerald, Sunset Orange, Graphite; фон FXK Hero (PC), Aurora, Nebula, Midnight и своё изображение (PNG/JPG) с затемнением; язык интерфейса как в PC-версии (системный, русский, английский и ещё 21 язык) — меняется и в настройках, и по чипу языка в верхней панели.
+- **Telegram разработчика** — ссылка `t.me/MyLoveWonhee` кликабельна в верхней панели и в настройках.
 
 ### Совместимость с Android
 
 - **cwb (Cubes Without Borders)** — меняет оконные границы рабочего стола через GLFW/JNA, которых нет на Android. Мод остаётся установленным, но переносится в `mods-disabled` (счётчик «34 из 34» сохраняется), чтобы не вызывать падений.
 - **FXKVisual** — основные функции и ClickGUI работают через GLES/LTW; JNA/GLFW-хуки на Android могут быть недоступны.
-- Остальные 33 мода (Fabric API, Sodium, Lithium, Iris, ModernFix, C2ME, Krypton, ViaFabricPlus и др.) работают через стандартный Fabric Loader 0.20.1 на Java 21.
+- Остальные 33 мода работают через стандартный Fabric Loader 0.20.1 на Java 21.
 
 ## Структура
 
-- `app_pojavlauncher/build.gradle` — `applicationId com.fxk.launcher`, версия `FXK-1.0-...`, сборка `FXKVisual` из частей, подпись `fxkRelease`.
+- `app_pojavlauncher/build.gradle` — `applicationId com.fxk.launcher`, версия `FXK-1.0-...`, задача `assembleFxkVisual` (сборка `FXKVisual-1.1.3.jar` из частей в `build/fxkvisual/`), подпись `fxkRelease`.
 - `app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fxk/`:
-  - `FxkContent.java` — bootstrap единственного профиля/аккаунта, распаковка встроенной сборки, совместимость модов, данные для разделов UI.
+  - `FxkContent.java` — bootstrap единственного профиля/аккаунта `steve`, распаковка встроенной сборки, загрузчик `FXKVisual`, совместимость модов, данные для разделов UI.
+  - `FxkModInstaller.java` — каталог Modrinth (поиск, версии, установка модов/ресурспаков/шейдеров/модпаков, зависимости).
+  - `FxkSkins.java` — установка скинов из PNG и с Ely.by, настройка CustomSkinLoader LocalSkin.
+  - `FxkThemeManager.java` — темы, фоны, своё фоновое изображение.
+  - `FxkLocaleManager.java` — выбор языка лаунчера.
   - `FxkOptimization.java` — PC-пресет, G1GC-флаги, выбор рендера.
-  - `FxkModInstaller.java` — legacy-установщик Modrinth (больше не используется главным меню).
 - `fragments/MainMenuFragment.java`, `res/layout*/fragment_launcher.xml`, `res/layout*/activity_pojav_launcher.xml` — PC-интерфейс.
-- `res/values/fxk_strings.xml`, `res/values/colors.xml`, `res/drawable/fxk_*`, `res/drawable/ic_fxk_*` — строки, тема и графика FXK Visuals.
+- `prefs/screens/LauncherPreferenceAppearanceFragment.java`, `res/xml/pref_appearance.xml` — экран тем, фона и языка.
+- `res/values/fxk_strings.xml` (английский по умолчанию), `res/values-ru/fxk_strings.xml` (русский), `res/values/fxk_arrays.xml`, `res/values-ru/fxk_arrays.xml`, `res/values/colors.xml`, `res/drawable/fxk_*`, `res/drawable/ic_fxk_*`.
 - `assets/fxk/content/` — PC-сборка; `assets/fxk/fabric-profile.json` — профиль Fabric Loader 0.20.1 для 1.21.4.
-- `.github/workflows/build.yml` — сборка, подпись и публикация APK в релиз `fxk-latest`.
+- `.github/workflows/build.yml` — сборка `FXKVisual-1.1.3.jar` и APK, подпись и публикация обоих файлов в релиз `fxk-latest`.
 
 ## Сборка через GitHub Actions
 
 1. Закоммить изменения и отправь в репозиторий `main`.
 2. Открой **Actions → Build FXK Launcher APK → Run workflow** (или дождись сборки после push).
-3. Готовый APK появится в **Releases → fxk-latest → FXK-Launcher-release.apk**.
+3. Готовые файлы появятся в **Releases → fxk-latest**: `FXK-Launcher-release.apk` и `FXKVisual-1.1.3.jar` (рядом лежат `.sha256`).
 
 ### Подпись (необязательно)
 
