@@ -7,7 +7,7 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 - Только горизонтальная ориентация (`sensorLandscape`)
 - PC-интерфейс FXK Visuals: тёмное «жидкое стекло», сайдбар (Главная / Моды / Ресурспаки / Шейдеры / Сборки / Скины), приветствие, карточка сборки с ползунком ОЗУ, нижняя панель с кнопкой «Играть»
 - Одна версия: `1.21.4 Minecraft | FXK Visuals Fabric` (Fabric Loader 0.20.1, Minecraft 1.21.4, Java 21)
-- 33 мода из PC-сборки, конфиги, ресурспаки, шейдеры, `options.txt` и `servers.dat` встроены в APK; `FXKVisual-1.1.3.jar` (147 МБ) докачивается при первом нажатии «Играть»
+- 25 модов из PC-сборки, конфиги, ресурспаки, шейдеры, `options.txt` и `servers.dat` встроены в APK; `FXKVisual-1.1.3.jar` (147 МБ) докачивается при первом нажатии «Играть»
 - Иконка приложения взята из PC-лаунчера
 - Встроенные JRE 8 / 17 / 21 (arm64)
 
@@ -29,8 +29,8 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 
 При первом запуске лаунчер создаёт единственный профиль, офлайн-аккаунт `steve` (старый профиль `dmead` один раз мигрируется на `steve`, свои аккаунты не трогаются) и распаковывает в папку игры содержимое `assets/fxk/content`:
 
-- 33 мода (Fabric API, Sodium, Lithium, Iris, ModernFix, C2ME, Krypton, ViaFabricPlus, CustomSkinLoader и др.);
-- `config/` (Sodium, Iris, ModernFix, cwb, zakoopt и др.), `CustomSkinLoader/`, `fxkvisual/`;
+- 25 модов (Fabric API, Sodium, Sodium Extra, Lithium, ModernFix, ImmediatelyFast, EntityCulling, FerriteCore, ViaFabricPlus, CustomSkinLoader и др.);
+- `config/` (Sodium, ModernFix, ImmediatelyFast, Lithium, BadOptimizations и др.), `CustomSkinLoader/`, `fxkvisual/`;
 - `resourcepacks/Realistic_Minecraft_Pack`, `shaderpacks/FXK-Potato-60FPS.zip` и `MakeUp-UltraFast-9.6.zip`;
 - `options.txt`, `servers.dat`.
 
@@ -45,9 +45,9 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 
 ### Совместимость с Android
 
-- **cwb (Cubes Without Borders)** — меняет оконные границы рабочего стола через GLFW/JNA, которых нет на Android. Мод остаётся установленным, но переносится в `mods-disabled` (счётчик «34 из 34» сохраняется), чтобы не вызывать падений.
+- Из сборки удалены конфликтующие и не подходящие для телефона моды: **async** (конфликтует с Moonrise/C2ME, нестабильный многопоточный тик сущностей), **c2me** (конфликты с FastQuit/Noisium/Structure Layout Optimizer, агрессивная многопоточная генерация чанков), **iris** (шейдеры слишком тяжёлые для мобильных GPU и конфликтуют с Sodium Extra/More Culling), **krypton** (конфликтует с ViaFabricPlus), **zakoopt** (PC-аддон к Sodium/ImmediatelyFast), **dynamic-fps**, **enhancedblockentities**, **cwb** (оконные хуки GLFW/JNA не работают на Android). При обновлении они автоматически удаляются из `mods/` и `mods-disabled/`.
 - **FXKVisual** — основные функции и ClickGUI работают через GLES/LTW; JNA/GLFW-хуки на Android могут быть недоступны.
-- Остальные 33 мода работают через стандартный Fabric Loader 0.20.1 на Java 21.
+- Остальные 25 модов и FXKVisual работают через стандартный Fabric Loader 0.20.1 на Java 21.
 
 ## Структура
 

@@ -18,7 +18,7 @@
     <string name="fxk_nav_skins">Скины</string>
     <string name="fxk_open_game_folder">Открыть папку игры</string>
     <string name="fxk_settings">Настройки</string>
-    <string name="fxk_footer_stats">1.21.4 · Модов: 34 из 34 · 182.2 МБ</string>
+    <string name="fxk_footer_stats">1.21.4 · Модов: 26 из 26 · 173.3 МБ</string>
     <string name="fxk_footer_stats_format">%1$s · %2$d/%3$d · %4$s</string>
 
     <string name="fxk_hero_label">ТВОЯ СБОРКА</string>
@@ -30,7 +30,7 @@
     <string name="fxk_account_hint">Ник будет использоваться для офлайн-профиля.</string>
     <string name="fxk_version_label">ВЕРСИЯ</string>
     <string name="fxk_version_name">1.21.4 Minecraft | FXK Visuals Fabric</string>
-    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 34 мода</string>
+    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 26 модов</string>
     <string name="fxk_renderer_label">Рендер: %1$s</string>
 
     <string name="fxk_bottom_brand">FXK Visuals</string>
@@ -82,7 +82,7 @@
     <string name="fxk_install_busy">Другая установка уже выполняется, подождите…</string>
     <string name="fxk_modpack_installed">Модпак %1$s сохранён как %2$s, скачано модов: %3$d</string>
 
-    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 34 (33 активных + cwb отключён для Android)\nКонфиги, ресурспаки и шейдеры распакованы из PC-версии лаунчера.\nFXKVisual автоматически скачивается при первом нажатии «Играть».\nПамять по умолчанию: 6 ГБ. Разрешение: 100%.</string>
+    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 26 (25 встроенных + FXKVisual)\nНесовместимые с Android и конфликтующие моды удалены из сборки.\nКонфиги, ресурспаки и шейдеры распакованы из PC-версии лаунчера.\nFXKVisual автоматически скачивается при первом нажатии «Играть».\nПамять по умолчанию: 6 ГБ. Разрешение: 100%.</string>
     <string name="fxk_builds_downloaded">Скачано модпаков: %1$d</string>
     <string name="fxk_skins_details">Текущий аккаунт: %1$s\nТип: офлайн-профиль (можно добавить Microsoft во всплывающем меню сверху).\n\nCustomSkinLoader установлен и настроен из PC-сборки.\nПапка скинов: %2$s</string>
     <string name="fxk_skins_account">Текущий аккаунт: %1$s</string>

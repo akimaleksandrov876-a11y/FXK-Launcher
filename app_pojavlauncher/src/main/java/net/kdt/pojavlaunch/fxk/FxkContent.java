@@ -60,23 +60,30 @@ public final class FxkContent {
             "https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/fxk-latest/" + FXKVISUAL_NAME;
     public static final String FXKVISUAL_RELEASE_API =
             "https://api.github.com/repos/akimaleksandrov876-a11y/FXK-Launcher/releases/tags/fxk-latest";
-    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.0";
-    private static final long BUNDLED_CONTENT_BYTES = 43737138L;
+    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.1";
+    private static final long BUNDLED_CONTENT_BYTES = 35007429L;
     private static final String USER_AGENT = "FXK-Launcher/1.0 (Android; FXKVisual downloader)";
 
     private static final String BUNDLE_MARKER = ".fxk-bundle.txt";
     private static final String LEGACY_MANIFEST = ".fxk-mods.txt";
     private static final String DISABLED_DIR = "mods-disabled";
+    // Mods removed from the bundle (conflicts / unsuitable for Android). They are deleted from
+    // existing installations on upgrade, including copies left in mods-disabled.
+    private static final String[] REMOVED_MOD_PREFIXES = new String[]{
+            "async-",
+            "c2me-",
+            "cwb-",
+            "dynamic-fps-",
+            "enhancedblockentities-",
+            "iris-",
+            "krypton-",
+            "zakoopt-"
+    };
     private static final String[] BUNDLED_OTHER_MODS = new String[]{
-            "async-fabric-0.1.8alpha.1-1.21.4.jar",
             "BadOptimizations-2.4.1-1.21.2-21.5.jar",
-            "c2me-fabric-mc1.21.4-0.3.2-alpha.0.45.jar",
             "cloth-config-17.0.144-fabric.jar",
             "Clumps-fabric-1.21.4-22.0.0.1.jar",
             "CustomSkinLoader_Fabric-14.28.jar",
-            "cwb-5.0.0+1.21.2.fabric.jar",
-            "dynamic-fps-3.11.8-minecraft-1.21.2-fabric.jar",
-            "enhancedblockentities-0.11.3+1.21.4.jar",
             "entityculling-fabric-1.11.3-mc1.21.4.jar",
             "fabric-api-0.119.4+1.21.4.jar",
             "fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
@@ -84,8 +91,6 @@ public final class FxkContent {
             "ferritecore-7.1.3-fabric-1.21.4.jar",
             "fzzy_config-0.7.7+1.21.3.jar",
             "ImmediatelyFast-Fabric-1.8.7-1.21.4.jar",
-            "iris-fabric-1.8.8+mc1.21.4.jar",
-            "krypton-0.2.8.jar",
             "language-reload-1.7.6+1.21.4.jar",
             "lithium-fabric-0.15.3-mc1.21.4.jar",
             "modernfix-fabric-5.20.3-mc1.21.4.jar",
@@ -99,8 +104,7 @@ public final class FxkContent {
             "sodium-extra-fabric-0.6.1+mc1.21.4.jar",
             "sodium-fabric-0.6.13+mc1.21.4.jar",
             "structure_layout_optimizer-fabric-1.1.4.jar",
-            "ViaFabricPlus-4.0.5-BACKPORT.jar",
-            "zakoopt-2.0.4+1.21.4.jar"
+            "ViaFabricPlus-4.0.5-BACKPORT.jar"
     };
 
     public interface Listener {
@@ -704,10 +708,8 @@ public final class FxkContent {
             }
         }
 
-        // Android compatibility: CWB only changes desktop window borders through GLFW/JNA and is
-        // useless on Android. Keep the jar installed in mods-disabled so the build stays complete
-        // (34/34) while preventing GLFW window-hook crashes.
-        applyCompatibilityPatches(modsDir, disabledDir);
+        // Remove mods that were dropped from the bundle (conflicts / Android incompatibility).
+        removeUnsupportedMods(modsDir, disabledDir);
 
         writeBytes(marker, (BUNDLE_VERSION + "\n").getBytes(StandardCharsets.UTF_8));
         String ready = getReadyStatus();
@@ -776,29 +778,36 @@ public final class FxkContent {
         }
     }
 
-    private static void applyCompatibilityPatches(File modsDir, File disabledDir) throws IOException {
-        if (!disabledDir.exists() && !disabledDir.mkdirs()) {
-            throw new IOException("Не удалось создать папку mods-disabled");
+    private static void removeUnsupportedMods(File modsDir, File disabledDir) {
+        removeUnsupportedModsIn(modsDir);
+        removeUnsupportedModsIn(disabledDir);
+        // Keep a per-file explanation inside the disabled folder.
+        try {
+            if (!disabledDir.exists()) disabledDir.mkdirs();
+            String note = "Моды, несовместимые с Android или конфликтующие между собой, удалены из сборки: "
+                    + "async, c2me, cwb, dynamic-fps, enhancedblockentities, iris, krypton, zakoopt.\n"
+                    + "Остальные " + BUNDLED_OTHER_MODS.length + " модов и FXKVisual работают в mods/.\n";
+            writeBytes(new File(disabledDir, "README.txt"), note.getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable ignored) {
         }
-        File[] files = modsDir.listFiles();
-        if (files != null) {
-            for (File file : files) {
-                String name = file.getName();
-                if (name.startsWith("cwb-") && name.endsWith(".jar")) {
-                    File dest = new File(disabledDir, name + ".disabled");
-                    if (dest.exists()) dest.delete();
-                    if (!file.renameTo(dest)) {
-                        writeBytes(dest, readBytes(file));
-                        file.delete();
-                    }
+    }
+
+    private static void removeUnsupportedModsIn(File dir) {
+        if (dir == null || !dir.isDirectory()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            String name = file.getName();
+            String jarName = name.endsWith(".disabled")
+                    ? name.substring(0, name.length() - ".disabled".length()) : name;
+            String lower = jarName.toLowerCase(Locale.ROOT);
+            for (String prefix : REMOVED_MOD_PREFIXES) {
+                if (lower.startsWith(prefix)) {
+                    file.delete();
+                    break;
                 }
             }
         }
-        // Keep a per-file explanation inside the disabled folder.
-        String note = "cwb (Cubes Without Borders) отключён на Android: мод меняет оконные границы "
-                + "рабочего стола через GLFW/JNA, которых нет в мобильной среде.\n"
-                + "Остальные 33 мода и FXKVisual работают в mods/.\n";
-        writeBytes(new File(disabledDir, "README.txt"), note.getBytes(StandardCharsets.UTF_8));
     }
 
     private static void publishProgress(String status, int percent) {
