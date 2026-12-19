@@ -209,7 +209,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     /** Allows checking whether we have an online account */
     public boolean isAccountOnline(){
-        return mSelectecAccount != null && !mSelectecAccount.accessToken.equals("0");
+        return mSelectecAccount != null && mSelectecAccount.accessToken != null && !mSelectecAccount.accessToken.equals("0");
     }
 
     public MinecraftAccount getSelectedAccount(){
@@ -252,11 +252,19 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             mAccountList.clear();
 
             mAccountList.add(getContext().getString(R.string.main_add_account));
-            File accountFolder = new File(Tools.DIR_ACCOUNT_NEW);
-            if(accountFolder.exists()){
-                for (String fileName : accountFolder.list()) {
-                    mAccountList.add(fileName.substring(0, fileName.length() - 5));
+            try {
+                if (Tools.DIR_ACCOUNT_NEW != null) {
+                    File accountFolder = new File(Tools.DIR_ACCOUNT_NEW);
+                    String[] files = accountFolder.exists() ? accountFolder.list() : null;
+                    if (files != null) {
+                        for (String fileName : files) {
+                            if (fileName == null || !fileName.endsWith(".json") || fileName.length() <= 5) continue;
+                            mAccountList.add(fileName.substring(0, fileName.length() - 5));
+                        }
+                    }
                 }
+            } catch (Throwable throwable) {
+                Log.w("McAccountSpinner", "Failed to list accounts", throwable);
             }
         }
 
@@ -266,7 +274,11 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         setAdapter(accountAdapter);
 
         // Pick what's available, might just be the the add account "button"
-        pickAccount(overridePosition == 0 ? -1 : overridePosition);
+        try {
+            pickAccount(overridePosition == 0 ? -1 : overridePosition);
+        } catch (Throwable throwable) {
+            Log.w("McAccountSpinner", "Failed to pick account", throwable);
+        }
         if(mSelectecAccount != null)
             performLogin(mSelectecAccount);
 

@@ -164,7 +164,8 @@ public final class FxkContent {
     public static File getGameDir() {
         if (Tools.DIR_GAME_NEW != null) return new File(Tools.DIR_GAME_NEW);
         if (Tools.DIR_GAME_HOME != null) return new File(Tools.DIR_GAME_HOME, ".minecraft");
-        return new File(Tools.DIR_GAME_HOME, ".minecraft");
+        if (Tools.DIR_DATA != null) return new File(Tools.DIR_DATA, ".minecraft");
+        return new File(".minecraft");
     }
 
     public static String getCurrentAccountName(Context context) {
@@ -183,19 +184,53 @@ public final class FxkContent {
     public static synchronized void bootstrap(Context context) {
         if (sBootstrapDone) return;
         Context appContext = context.getApplicationContext();
+        if (appContext == null) appContext = context;
         sAppContext = appContext;
-        if (Tools.DIR_GAME_NEW == null) Tools.initStorageConstants(appContext);
+        try {
+            if (Tools.DIR_GAME_NEW == null) Tools.initStorageConstants(appContext);
+        } catch (Throwable throwable) {
+            Log.e(TAG, "Storage init failed", throwable);
+        }
+
+        // Default offline account "steve": create it independently of the profile so a profile
+        // problem can never leave the launcher without an account.
+        File accountDir = null;
+        try {
+            if (Tools.DIR_ACCOUNT_NEW != null) {
+                accountDir = new File(Tools.DIR_ACCOUNT_NEW);
+                if (!accountDir.exists()) accountDir.mkdirs();
+                File accountFile = new File(accountDir, DEFAULT_ACCOUNT + ".json");
+                if (!accountFile.exists() || accountFile.length() == 0) {
+                    MinecraftAccount account = new MinecraftAccount();
+                    account.username = DEFAULT_ACCOUNT;
+                    account.accessToken = "0";
+                    account.clientToken = "0";
+                    account.profileId = UUID.nameUUIDFromBytes(
+                            ("OfflinePlayer:" + DEFAULT_ACCOUNT).getBytes(StandardCharsets.UTF_8)).toString();
+                    account.selectedVersion = VERSION_ID;
+                    account.isMicrosoft = false;
+                    account.msaRefreshToken = "0";
+                    account.expiresAt = 0;
+                    account.save();
+                }
+            }
+        } catch (Throwable throwable) {
+            Log.e(TAG, "Account bootstrap failed", throwable);
+        }
 
         try {
-            File gameDir = getGameDir();
+            // One build only: "1.21.4 Minecraft | FXK Visuals Fabric"
             File versionDir = new File(Tools.DIR_HOME_VERSION, VERSION_ID);
             if (!versionDir.exists()) versionDir.mkdirs();
             File versionJson = new File(versionDir, VERSION_ID + ".json");
             byte[] profileBytes = readAsset(appContext.getAssets(), "fxk/fabric-profile.json");
             writeBytes(versionJson, profileBytes);
 
-            // One build only: "1.21.4 Minecraft | FXK Visuals Fabric"
+            LauncherProfiles.mainProfileJson = null;
             LauncherProfiles.load();
+            if (LauncherProfiles.mainProfileJson.profiles == null) {
+                LauncherProfiles.mainProfileJson.profiles = new java.util.HashMap<>();
+            }
             LauncherProfiles.mainProfileJson.profiles.clear();
             MinecraftProfile profile = new MinecraftProfile();
             profile.name = PROFILE_NAME;
@@ -209,79 +244,75 @@ public final class FxkContent {
             profile.pojavRendererName = null;
             LauncherProfiles.mainProfileJson.profiles.put(PROFILE_KEY, profile);
             LauncherProfiles.write();
-            LauncherPreferences.DEFAULT_PREF.edit()
-                    .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
-                    .apply();
-
-            // Default offline account "steve"
-            File accountDir = new File(Tools.DIR_ACCOUNT_NEW);
-            if (!accountDir.exists()) accountDir.mkdirs();
-            File accountFile = new File(accountDir, DEFAULT_ACCOUNT + ".json");
-            if (!accountFile.exists() || accountFile.length() == 0) {
-                MinecraftAccount account = new MinecraftAccount();
-                account.username = DEFAULT_ACCOUNT;
-                account.accessToken = "0";
-                account.clientToken = "0";
-                account.profileId = UUID.nameUUIDFromBytes(
-                        ("OfflinePlayer:" + DEFAULT_ACCOUNT).getBytes(StandardCharsets.UTF_8)).toString();
-                account.selectedVersion = VERSION_ID;
-                account.isMicrosoft = false;
-                account.msaRefreshToken = "0";
-                account.expiresAt = 0;
-                account.save();
+            if (LauncherPreferences.DEFAULT_PREF != null) {
+                LauncherPreferences.DEFAULT_PREF.edit()
+                        .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
+                        .apply();
             }
-            SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
-            boolean accountMigrated = prefs.getBoolean("fxk_account_steve_v2", false);
-            String currentAccount = PojavProfile.getCurrentProfileName(appContext);
-            if (!accountMigrated) {
-                // Older FXK builds used "dmead" as the default offline nick. Migrate it once,
-                // without touching custom accounts.
-                if (LEGACY_DEFAULT_ACCOUNT.equals(currentAccount)) {
-                    PojavProfile.setCurrentProfile(appContext, DEFAULT_ACCOUNT);
-                    currentAccount = DEFAULT_ACCOUNT;
-                }
-                prefs.edit().putBoolean("fxk_account_steve_v2", true).apply();
-            }
-            if (!Tools.isValidString(currentAccount)
-                    || !new File(accountDir, currentAccount + ".json").isFile()) {
-                PojavProfile.setCurrentProfile(appContext, DEFAULT_ACCOUNT);
-            }
-
-            // PC launcher defaults
-            SharedPreferences.Editor editor = prefs.edit();
-            boolean changed = false;
-            if (!prefs.contains("allocation")) {
-                editor.putInt("allocation", DEFAULT_RAM_MB);
-                changed = true;
-            }
-            if (!prefs.contains("resolutionRatio")) {
-                editor.putInt("resolutionRatio", DEFAULT_RESOLUTION_PERCENT);
-                changed = true;
-            }
-            if (!prefs.contains("autoRenderer")) {
-                editor.putBoolean("autoRenderer", true);
-                changed = true;
-            }
-            if (!prefs.contains("renderer")) {
-                editor.putString("renderer", "opengles2");
-                changed = true;
-            }
-            if (!prefs.contains("javaArgs")) {
-                editor.putString("javaArgs", FxkOptimization.DEFAULT_JVM_ARGS);
-                changed = true;
-            }
-            if (changed) editor.apply();
-            LauncherPreferences.PREF_RAM_ALLOCATION = prefs.getInt("allocation", DEFAULT_RAM_MB);
-            LauncherPreferences.PREF_SCALE_FACTOR = prefs.getInt("resolutionRatio", DEFAULT_RESOLUTION_PERCENT) / 100f;
-            LauncherPreferences.PREF_AUTO_RENDERER = prefs.getBoolean("autoRenderer", true);
-            LauncherPreferences.PREF_RENDERER = prefs.getString("renderer", "opengles2");
-            LauncherPreferences.PREF_CUSTOM_JAVA_ARGS = prefs.getString("javaArgs", FxkOptimization.DEFAULT_JVM_ARGS);
-
-            FxkSkins.ensureConfig(gameDir);
-            sBootstrapDone = true;
         } catch (Throwable throwable) {
-            Log.e(TAG, "Bootstrap failed", throwable);
+            Log.e(TAG, "Profile bootstrap failed", throwable);
         }
+
+        try {
+            SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
+            if (prefs != null) {
+                boolean accountMigrated = prefs.getBoolean("fxk_account_steve_v2", false);
+                String currentAccount = PojavProfile.getCurrentProfileName(appContext);
+                if (!accountMigrated) {
+                    // Older FXK builds used "dmead" as the default offline nick. Migrate it once,
+                    // without touching custom accounts.
+                    if (LEGACY_DEFAULT_ACCOUNT.equals(currentAccount)) {
+                        PojavProfile.setCurrentProfile(appContext, DEFAULT_ACCOUNT);
+                        currentAccount = DEFAULT_ACCOUNT;
+                    }
+                    prefs.edit().putBoolean("fxk_account_steve_v2", true).apply();
+                }
+                if (!Tools.isValidString(currentAccount)
+                        || accountDir == null
+                        || !new File(accountDir, currentAccount + ".json").isFile()) {
+                    PojavProfile.setCurrentProfile(appContext, DEFAULT_ACCOUNT);
+                }
+
+                // PC launcher defaults
+                SharedPreferences.Editor editor = prefs.edit();
+                boolean changed = false;
+                if (!prefs.contains("allocation")) {
+                    editor.putInt("allocation", DEFAULT_RAM_MB);
+                    changed = true;
+                }
+                if (!prefs.contains("resolutionRatio")) {
+                    editor.putInt("resolutionRatio", DEFAULT_RESOLUTION_PERCENT);
+                    changed = true;
+                }
+                if (!prefs.contains("autoRenderer")) {
+                    editor.putBoolean("autoRenderer", true);
+                    changed = true;
+                }
+                if (!prefs.contains("renderer")) {
+                    editor.putString("renderer", "opengles2");
+                    changed = true;
+                }
+                if (!prefs.contains("javaArgs")) {
+                    editor.putString("javaArgs", FxkOptimization.DEFAULT_JVM_ARGS);
+                    changed = true;
+                }
+                if (changed) editor.apply();
+                LauncherPreferences.PREF_RAM_ALLOCATION = prefs.getInt("allocation", DEFAULT_RAM_MB);
+                LauncherPreferences.PREF_SCALE_FACTOR = prefs.getInt("resolutionRatio", DEFAULT_RESOLUTION_PERCENT) / 100f;
+                LauncherPreferences.PREF_AUTO_RENDERER = prefs.getBoolean("autoRenderer", true);
+                LauncherPreferences.PREF_RENDERER = prefs.getString("renderer", "opengles2");
+                LauncherPreferences.PREF_CUSTOM_JAVA_ARGS = prefs.getString("javaArgs", FxkOptimization.DEFAULT_JVM_ARGS);
+            }
+        } catch (Throwable throwable) {
+            Log.e(TAG, "Preferences bootstrap failed", throwable);
+        }
+
+        try {
+            FxkSkins.ensureConfig(getGameDir());
+        } catch (Throwable throwable) {
+            Log.e(TAG, "Skin config bootstrap failed", throwable);
+        }
+        sBootstrapDone = true;
     }
 
     public static boolean isReady() {
@@ -374,8 +405,12 @@ public final class FxkContent {
         if (isFxkVisualInstalled()) {
             if (listener != null) {
                 Tools.runOnUiThread(() -> {
-                    listener.onDownloadProgress(100, FXKVISUAL_SIZE, FXKVISUAL_SIZE);
-                    listener.onDownloadFinished(true, null);
+                    try {
+                        listener.onDownloadProgress(100, FXKVISUAL_SIZE, FXKVISUAL_SIZE);
+                        listener.onDownloadFinished(true, null);
+                    } catch (Throwable t) {
+                        Log.e(TAG, "Download listener failed", t);
+                    }
                 });
             }
             return;
@@ -405,7 +440,11 @@ public final class FxkContent {
             }
             Tools.runOnUiThread(() -> {
                 for (DownloadListener l : copy) {
-                    l.onDownloadFinished(finalSuccess, finalError);
+                    try {
+                        l.onDownloadFinished(finalSuccess, finalError);
+                    } catch (Throwable t) {
+                        Log.e(TAG, "Download listener failed", t);
+                    }
                 }
             });
         }, "FXKVisual-Download");
@@ -420,7 +459,11 @@ public final class FxkContent {
         }
         Tools.runOnUiThread(() -> {
             for (DownloadListener l : copy) {
-                l.onDownloadProgress(percent, downloaded, total);
+                try {
+                    l.onDownloadProgress(percent, downloaded, total);
+                } catch (Throwable t) {
+                    Log.e(TAG, "Download listener failed", t);
+                }
             }
         });
     }
@@ -549,7 +592,11 @@ public final class FxkContent {
             sInstalledMods = countInstalledMods(getGameDir());
             sStatus = getReadyStatus();
             if (listener != null) {
-                listener.onContentState(true, sStatus, sInstalledMods, getTotalModsCount());
+                try {
+                    listener.onContentState(true, sStatus, sInstalledMods, getTotalModsCount());
+                } catch (Throwable t) {
+                    Log.e(TAG, "Content listener failed", t);
+                }
             }
             return;
         }
@@ -560,7 +607,11 @@ public final class FxkContent {
         }
         if (sWorking) {
             if (listener != null) {
-                listener.onContentState(false, sStatus, sInstalledMods, getTotalModsCount());
+                try {
+                    listener.onContentState(false, sStatus, sInstalledMods, getTotalModsCount());
+                } catch (Throwable t) {
+                    Log.e(TAG, "Content listener failed", t);
+                }
             }
             return;
         }
@@ -591,7 +642,13 @@ public final class FxkContent {
                     copy = new ArrayList<>(sListeners);
                     sListeners.clear();
                 }
-                for (Listener l : copy) l.onContentState(finalReady, finalStatus, installed, total);
+                for (Listener l : copy) {
+                    try {
+                        l.onContentState(finalReady, finalStatus, installed, total);
+                    } catch (Throwable t) {
+                        Log.e(TAG, "Content listener failed", t);
+                    }
+                }
             });
         }, "FXK-Bundle");
         thread.start();
@@ -755,7 +812,13 @@ public final class FxkContent {
         int installed = sInstalledMods;
         int total = getTotalModsCount();
         Tools.runOnUiThread(() -> {
-            for (Listener l : copy) l.onContentState(false, status, installed, total);
+            for (Listener l : copy) {
+                try {
+                    l.onContentState(false, status, installed, total);
+                } catch (Throwable t) {
+                    Log.e(TAG, "Content listener failed", t);
+                }
+            }
         });
     }
 

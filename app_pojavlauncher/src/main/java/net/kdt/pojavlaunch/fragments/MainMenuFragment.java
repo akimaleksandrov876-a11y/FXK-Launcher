@@ -7,6 +7,7 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -183,26 +184,34 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
             }
         });
 
-        bindRamValue(LauncherPreferences.PREF_RAM_ALLOCATION);
-        refreshHeader();
-        refreshVersionCard();
-        selectSection(SECTION_HOME);
+        try {
+            bindRamValue(LauncherPreferences.PREF_RAM_ALLOCATION);
+            refreshHeader();
+            refreshVersionCard();
+            selectSection(SECTION_HOME);
 
-        mContentReady = FxkContent.isReady();
-        applyContentState(mContentReady, FxkContent.getStatus(),
-                FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
-        FxkContent.ensureContentAsync(requireContext().getApplicationContext(), this);
+            mContentReady = FxkContent.isReady();
+            applyContentState(mContentReady, FxkContent.getStatus(),
+                    FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
+            FxkContent.ensureContentAsync(requireContext().getApplicationContext(), this);
+        } catch (Throwable throwable) {
+            Log.e("MainMenuFragment", "Failed to initialise main menu", throwable);
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (mRootView != null) FxkThemeManager.applyToMainMenu(mRootView);
-        applyNavStyles();
-        refreshHeader();
-        refreshVersionCard();
-        if (mSectionList != null && mCurrentSection != SECTION_HOME) {
-            populateSection(mCurrentSection);
+        try {
+            if (mRootView != null) FxkThemeManager.applyToMainMenu(mRootView);
+            applyNavStyles();
+            refreshHeader();
+            refreshVersionCard();
+            if (mSectionList != null && mCurrentSection != SECTION_HOME) {
+                populateSection(mCurrentSection);
+            }
+        } catch (Throwable throwable) {
+            Log.e("MainMenuFragment", "Failed to refresh main menu", throwable);
         }
     }
 
@@ -238,9 +247,13 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
     public void onContentState(boolean ready, String status, int installedMods, int totalMods) {
         mContentReady = ready;
         if (mStatus == null) return;
-        applyContentState(ready, status, installedMods, totalMods);
-        if (mSectionList != null && mCurrentSection != SECTION_HOME) {
-            populateSection(mCurrentSection);
+        try {
+            applyContentState(ready, status, installedMods, totalMods);
+            if (mSectionList != null && mCurrentSection != SECTION_HOME) {
+                populateSection(mCurrentSection);
+            }
+        } catch (Throwable throwable) {
+            Log.e("MainMenuFragment", "Failed to apply content state", throwable);
         }
     }
 
@@ -315,13 +328,22 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
             }
         } catch (Throwable ignored) {
         }
-        String profileName = profile != null && Tools.isValidString(profile.name)
-                ? profile.name : getString(R.string.fxk_version_name);
-        mVersionName.setText(profileName);
-        mVersionMeta.setText(R.string.fxk_version_meta);
-        String rendererId = FxkOptimization.resolveRenderer(requireContext(), versionId, profile);
-        mVersionRenderer.setText(getString(R.string.fxk_renderer_label,
-                FxkOptimization.getRendererDisplayName(rendererId)));
+        try {
+            String profileName = profile != null && Tools.isValidString(profile.name)
+                    ? profile.name : getString(R.string.fxk_version_name);
+            mVersionName.setText(profileName);
+            mVersionMeta.setText(R.string.fxk_version_meta);
+            String rendererId;
+            try {
+                rendererId = FxkOptimization.resolveRenderer(requireContext(), versionId, profile);
+            } catch (Throwable throwable) {
+                rendererId = "opengles2";
+            }
+            mVersionRenderer.setText(getString(R.string.fxk_renderer_label,
+                    FxkOptimization.getRendererDisplayName(rendererId)));
+        } catch (Throwable throwable) {
+            Log.e("MainMenuFragment", "Failed to update version card", throwable);
+        }
     }
 
     private void bindRamValue(int ramMb) {
@@ -438,16 +460,20 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         mCatalogStatus = null;
         mCatalogSearch = null;
         mCatalogRequestId++;
-        applyNavStyles();
-        configureSectionAction();
-        if (mSectionHome == null) return;
-        if (section == SECTION_HOME) {
-            mSectionHome.setVisibility(View.VISIBLE);
-            mSectionContent.setVisibility(View.GONE);
-        } else {
-            mSectionHome.setVisibility(View.GONE);
-            mSectionContent.setVisibility(View.VISIBLE);
-            populateSection(section);
+        try {
+            applyNavStyles();
+            configureSectionAction();
+            if (mSectionHome == null) return;
+            if (section == SECTION_HOME) {
+                mSectionHome.setVisibility(View.VISIBLE);
+                mSectionContent.setVisibility(View.GONE);
+            } else {
+                mSectionHome.setVisibility(View.GONE);
+                mSectionContent.setVisibility(View.VISIBLE);
+                populateSection(section);
+            }
+        } catch (Throwable throwable) {
+            Log.e("MainMenuFragment", "Failed to open section " + section, throwable);
         }
     }
 

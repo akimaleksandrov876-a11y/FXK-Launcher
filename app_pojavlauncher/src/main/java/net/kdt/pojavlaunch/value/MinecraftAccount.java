@@ -45,11 +45,12 @@ public class MinecraftAccount {
     }
 
     public boolean isLocal(){
-        return accessToken.equals("0") && !username.startsWith("Demo.");
+        return (accessToken == null || accessToken.equals("0"))
+                && (username == null || !username.startsWith("Demo."));
     }
 
     public boolean isDemo(){
-        return username.startsWith("Demo.");
+        return username != null && username.startsWith("Demo.");
     }
     
     public void updateSkinFace() {
@@ -70,9 +71,11 @@ public class MinecraftAccount {
     }
 
     public static MinecraftAccount load(String name) {
-        if(!accountExists(name)) return null;
+        if (name == null) return null;
         try {
+            if(!accountExists(name)) return null;
             MinecraftAccount acc = parse(Tools.read(Tools.DIR_ACCOUNT_NEW + "/" + name + ".json"));
+            if (acc == null) return null;
             if (acc.accessToken == null) {
                 acc.accessToken = "0";
             }

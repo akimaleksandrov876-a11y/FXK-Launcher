@@ -147,7 +147,13 @@ public final class FxkSkins {
             final String finalMessage = message;
             final boolean finalSuccess = success;
             Tools.runOnUiThread(() -> {
-                if (callback != null) callback.onFinished(finalMessage, finalSuccess);
+                if (callback != null) {
+                    try {
+                        callback.onFinished(finalMessage, finalSuccess);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Skin callback failed", t);
+                    }
+                }
             });
         }, "FXK-SkinPng");
         thread.start();
@@ -179,7 +185,13 @@ public final class FxkSkins {
             final String finalMessage = message;
             final boolean finalSuccess = success;
             Tools.runOnUiThread(() -> {
-                if (callback != null) callback.onFinished(finalMessage, finalSuccess);
+                if (callback != null) {
+                    try {
+                        callback.onFinished(finalMessage, finalSuccess);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Skin callback failed", t);
+                    }
+                }
             });
         }, "FXK-SkinElyBy");
         thread.start();

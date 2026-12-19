@@ -1366,29 +1366,45 @@ public final class Tools {
     /** Return the renderers that are compatible with this device */
     public static RenderersList getCompatibleRenderers(Context context) {
         if(sCompatibleRenderers != null) return sCompatibleRenderers;
-        Resources resources = context.getResources();
-        String[] defaultRenderers = resources.getStringArray(R.array.renderer_values);
-        String[] defaultRendererNames = resources.getStringArray(R.array.renderer);
-        boolean deviceHasVulkan = checkVulkanSupport(context.getPackageManager());
-        // Currently, only 32-bit x86 does not have the Zink binary
-        boolean deviceHasZinkBinary = !(Architecture.is32BitsDevice() && Architecture.isx86Device());
-        boolean deviceHasOpenGLES3 = JREUtils.getDetectedVersion() >= 3;
-        // LTW is an optional proprietary dependency
-        boolean appHasLtw = new File(Tools.NATIVE_LIB_DIR, "libltw.so").exists();
-        List<String> rendererIds = new ArrayList<>(defaultRenderers.length);
-        List<String> rendererNames = new ArrayList<>(defaultRendererNames.length);
-        for(int i = 0; i < defaultRenderers.length; i++) {
-            String rendererId = defaultRenderers[i];
-            if(rendererId.contains("vulkan") && !deviceHasVulkan) continue;
-            if(rendererId.contains("zink") && !deviceHasZinkBinary) continue;
-            if(rendererId.contains("ltw") && (!deviceHasOpenGLES3 || !appHasLtw)) continue;
-            rendererIds.add(rendererId);
-            rendererNames.add(defaultRendererNames[i]);
+        try {
+            Resources resources = context.getResources();
+            String[] defaultRenderers = resources.getStringArray(R.array.renderer_values);
+            String[] defaultRendererNames = resources.getStringArray(R.array.renderer);
+            boolean deviceHasVulkan = checkVulkanSupport(context.getPackageManager());
+            // Currently, only 32-bit x86 does not have the Zink binary
+            boolean deviceHasZinkBinary = !(Architecture.is32BitsDevice() && Architecture.isx86Device());
+            boolean deviceHasOpenGLES3 = false;
+            try {
+                deviceHasOpenGLES3 = JREUtils.getDetectedVersion() >= 3;
+            } catch (Throwable throwable) {
+                Log.w(APP_NAME, "Unable to query GLES version, falling back to GLES2", throwable);
+            }
+            // LTW is an optional proprietary dependency
+            boolean appHasLtw = NATIVE_LIB_DIR != null && new File(NATIVE_LIB_DIR, "libltw.so").exists();
+            List<String> rendererIds = new ArrayList<>(defaultRenderers.length);
+            List<String> rendererNames = new ArrayList<>(defaultRendererNames.length);
+            for(int i = 0; i < defaultRenderers.length; i++) {
+                String rendererId = defaultRenderers[i];
+                if(rendererId.contains("vulkan") && !deviceHasVulkan) continue;
+                if(rendererId.contains("zink") && !deviceHasZinkBinary) continue;
+                if(rendererId.contains("ltw") && (!deviceHasOpenGLES3 || !appHasLtw)) continue;
+                rendererIds.add(rendererId);
+                rendererNames.add(defaultRendererNames[i]);
+            }
+            if (rendererIds.isEmpty()) {
+                rendererIds.add("opengles2");
+                rendererNames.add("GL4ES 1.1.4");
+            }
+            sCompatibleRenderers = new RenderersList(rendererIds,
+                    rendererNames.toArray(new String[0]));
+            return sCompatibleRenderers;
+        } catch (Throwable throwable) {
+            Log.e(APP_NAME, "Failed to compute compatible renderers", throwable);
+            List<String> fallbackIds = new ArrayList<>();
+            fallbackIds.add("opengles2");
+            sCompatibleRenderers = new RenderersList(fallbackIds, new String[]{"GL4ES 1.1.4"});
+            return sCompatibleRenderers;
         }
-        sCompatibleRenderers = new RenderersList(rendererIds,
-                rendererNames.toArray(new String[0]));
-
-        return sCompatibleRenderers;
     }
 
     /** Checks if the renderer Id is compatible with the current device */

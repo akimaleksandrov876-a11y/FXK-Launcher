@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -61,8 +62,12 @@ public class TestStorageActivity extends Activity {
             startActivity(new Intent(this, MissingStorageActivity.class));
             return;
         }
-        //Initialize constants (implicitly) and preferences after we confirm that we have storage.
-        LauncherPreferences.loadPreferences(this);
+        try {
+            //Initialize constants (implicitly) and preferences after we confirm that we have storage.
+            LauncherPreferences.loadPreferences(this);
+        } catch (Throwable throwable) {
+            Log.e("TestStorageActivity", "Failed to load preferences", throwable);
+        }
         AsyncAssetManager.unpackComponents(this);
         AsyncAssetManager.unpackSingleFiles(this);
 

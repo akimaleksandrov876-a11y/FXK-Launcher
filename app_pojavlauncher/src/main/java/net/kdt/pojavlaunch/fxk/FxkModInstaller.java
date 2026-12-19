@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.fxk;
 
 import android.content.Context;
+import android.util.Log;
 
 import net.kdt.pojavlaunch.JMinecraftVersionList;
 import net.kdt.pojavlaunch.R;
@@ -245,7 +246,14 @@ public final class FxkModInstaller {
             }
             final List<ProjectInfo> finalResults = results;
             final String finalError = error;
-            Tools.runOnUiThread(() -> callback.onResult(finalResults, finalError));
+            Tools.runOnUiThread(() -> {
+                if (callback == null) return;
+                try {
+                    callback.onResult(finalResults, finalError);
+                } catch (Throwable t) {
+                    Log.w("FxkModInstaller", "Search callback failed", t);
+                }
+            });
         }, "FXK-ModrinthSearch");
         thread.start();
     }
@@ -304,7 +312,14 @@ public final class FxkModInstaller {
             }
             final List<VersionInfo> finalVersions = versions;
             final String finalError = error;
-            Tools.runOnUiThread(() -> callback.onResult(finalVersions, finalError));
+            Tools.runOnUiThread(() -> {
+                if (callback == null) return;
+                try {
+                    callback.onResult(finalVersions, finalError);
+                } catch (Throwable t) {
+                    Log.w("FxkModInstaller", "Versions callback failed", t);
+                }
+            });
         }, "FXK-ModrinthVersions");
         thread.start();
     }
@@ -432,7 +447,14 @@ public final class FxkModInstaller {
             }
             final String finalMessage = message;
             final boolean finalSuccess = success;
-            Tools.runOnUiThread(() -> callback.onFinished(finalMessage, finalSuccess));
+            Tools.runOnUiThread(() -> {
+                if (callback == null) return;
+                try {
+                    callback.onFinished(finalMessage, finalSuccess);
+                } catch (Throwable t) {
+                    Log.w("FxkModInstaller", "Install callback failed", t);
+                }
+            });
         }, "FXK-ModrinthInstall");
         thread.start();
     }
@@ -664,7 +686,14 @@ public final class FxkModInstaller {
             }
             final String finalMessage = message;
             final boolean finalSuccess = success;
-            Tools.runOnUiThread(() -> callback.onFinished(finalMessage, finalSuccess));
+            Tools.runOnUiThread(() -> {
+                if (callback == null) return;
+                try {
+                    callback.onFinished(finalMessage, finalSuccess);
+                } catch (Throwable t) {
+                    Log.w("FxkModInstaller", "Install callback failed", t);
+                }
+            });
         }, "FXK-ModInstaller");
         thread.start();
     }

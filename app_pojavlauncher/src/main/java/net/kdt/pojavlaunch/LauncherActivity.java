@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.Toast;
@@ -220,9 +221,17 @@ public class LauncherActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // Single 1.21.4 Fabric build + default offline account + PC defaults.
-        FxkContent.bootstrap(this);
+        try {
+            FxkContent.bootstrap(this);
+        } catch (Throwable throwable) {
+            Log.e("LauncherActivity", "FXK bootstrap failed", throwable);
+        }
         setContentView(R.layout.activity_pojav_launcher);
-        FxkThemeManager.applyActivityBackground(this);
+        try {
+            FxkThemeManager.applyActivityBackground(this);
+        } catch (Throwable throwable) {
+            Log.e("LauncherActivity", "Failed to apply launcher background", throwable);
+        }
         FragmentManager fragmentManager = getSupportFragmentManager();
         // If we don't have a back stack root yet...
         if(fragmentManager.getBackStackEntryCount() < 1) {

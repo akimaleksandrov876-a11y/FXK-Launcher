@@ -148,27 +148,40 @@ public final class FxkOptimization {
      * version-aware choice. Zink is never selected automatically because it is unstable on Mali-G57.
      */
     public static String resolveRenderer(Context context, String versionId, MinecraftProfile profile) {
-        if (profile != null && Tools.isValidString(profile.pojavRendererName)
-                && Tools.checkRendererCompatible(context, profile.pojavRendererName)) {
-            return profile.pojavRendererName;
-        }
-        if (!LauncherPreferences.PREF_AUTO_RENDERER
-                && Tools.checkRendererCompatible(context, LauncherPreferences.PREF_RENDERER)) {
-            return LauncherPreferences.PREF_RENDERER;
+        try {
+            if (profile != null && Tools.isValidString(profile.pojavRendererName)
+                    && Tools.checkRendererCompatible(context, profile.pojavRendererName)) {
+                return profile.pojavRendererName;
+            }
+            if (!LauncherPreferences.PREF_AUTO_RENDERER
+                    && Tools.checkRendererCompatible(context, LauncherPreferences.PREF_RENDERER)) {
+                return LauncherPreferences.PREF_RENDERER;
+            }
+        } catch (Throwable ignored) {
+            // Fall through to the automatic choice below
         }
         return chooseAutomaticRenderer(context, versionId);
     }
 
     public static String chooseAutomaticRenderer(Context context, String versionId) {
-        Tools.RenderersList renderers = Tools.getCompatibleRenderers(context);
-        if (isModernVersion(versionId) && renderers.rendererIds.contains("opengles3_ltw")) {
-            return "opengles3_ltw";
+        try {
+            Tools.RenderersList renderers = Tools.getCompatibleRenderers(context);
+            if (renderers != null && renderers.rendererIds != null) {
+                if (isModernVersion(versionId) && renderers.rendererIds.contains("opengles3_ltw")) {
+                    return "opengles3_ltw";
+                }
+                if (renderers.rendererIds.contains("opengles2")) return "opengles2";
+                for (String id : renderers.rendererIds) {
+                    if (id != null && !id.contains("zink")) return id;
+                }
+                if (!renderers.rendererIds.isEmpty() && renderers.rendererIds.get(0) != null) {
+                    return renderers.rendererIds.get(0);
+                }
+            }
+        } catch (Throwable ignored) {
+            // Fall back to the safe default renderer
         }
-        if (renderers.rendererIds.contains("opengles2")) return "opengles2";
-        for (String id : renderers.rendererIds) {
-            if (!id.contains("zink")) return id;
-        }
-        return renderers.rendererIds.isEmpty() ? "opengles2" : renderers.rendererIds.get(0);
+        return "opengles2";
     }
 
     /** Minecraft 1.17+ (and modern snapshots) can use LTW/ANGLE; older versions use GL4ES. */
