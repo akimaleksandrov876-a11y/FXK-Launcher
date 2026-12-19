@@ -160,8 +160,31 @@ android {
 
 afterEvaluate {
     // Explicit dependencies for which the apk relies on (debug and release share the same asset jars)
-    tasks.matching { it.name == "mergeDebugAssets" || it.name == "mergeReleaseAssets" }.configureEach {
+    tasks.matching { it.name == "mergeDebugAssets" || it.name == "mergeReleaseAssets" || it.name == "preBuild" }.configureEach {
+        dependsOn("assembleFxkVisual")
         dependsOn(":forge_installer:jar", ":arc_dns_injector:jar", ":jre_lwjgl3glfw:jar")
+    }
+}
+
+// FXKVisual-1.1.3.jar is 147 MB (too big for a normal git blob), so it is stored as three
+// ~47 MB parts and reassembled straight into the APK assets before every build.
+tasks.register("assembleFxkVisual") {
+    def partsDir = file("fxkvisual-asset")
+    def suffixes = ["partaa", "partab", "partac"]
+    def outFile = file("src/main/assets/fxk/content/mods/FXKVisual-1.1.3.jar")
+    inputs.files(suffixes.collect { new File(partsDir, "FXKVisual-1.1.3.jar." + it) })
+    outputs.file(outFile)
+    doLast {
+        def parts = suffixes.collect { new File(partsDir, "FXKVisual-1.1.3.jar." + it) }
+        parts.each { if (!it.exists()) throw new GradleException("Missing FXKVisual part: " + it) }
+        long total = parts.sum { it.length() } as long
+        if (outFile.exists() && outFile.length() == total) return
+        outFile.parentFile.mkdirs()
+        outFile.withOutputStream { out ->
+            parts.each { part -> part.withInputStream { inp -> out << inp } }
+        }
+        if (outFile.length() != total) throw new GradleException("FXKVisual reassembly failed")
+        logger.lifecycle("FXKVisual assembled: " + outFile.length() + " bytes")
     }
 }
 

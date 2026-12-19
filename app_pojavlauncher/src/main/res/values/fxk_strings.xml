@@ -1,32 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fxk_play">ИГРАТЬ</string>
-    <string name="fxk_tagline">Minecraft Java • Realme C35 Max FPS</string>
-    <string name="fxk_card_profile_title">ПРОФИЛЬ REALME C35</string>
-    <string name="fxk_summary_loading">Загрузка профиля…</string>
-    <string name="fxk_summary_no_profile">Версия не выбрана</string>
-    <string name="fxk_summary_version">%1$s • %2$s</string>
-    <string name="fxk_summary_mods_ready">G1GC • моды: %1$s</string>
-    <string name="fxk_summary_mods_plain">G1GC • моды: выберите Fabric/Forge сборку</string>
-    <string name="fxk_summary_renderer">Рендер: %1$s</string>
-    <string name="fxk_summary_renderer_auto">Рендер: %1$s (авто)</string>
-    <string name="fxk_summary_ram">Память: %1$d МБ • Разрешение: %2$d%%</string>
-    <string name="fxk_summary_mods">G1GC • моды оптимизации: авто</string>
-    <string name="fxk_version_title">ВЕРСИЯ / СБОРКА</string>
-    <string name="fxk_version_hint">Нажмите на название сборки, чтобы выбрать версию. Карандаш — редактор профиля и установка Fabric/Forge.</string>
-    <string name="fxk_opt_button">ОПТИМИЗАЦИЯ И МОДЫ</string>
-    <string name="fxk_opt_title">FXK Оптимизация</string>
-    <string name="fxk_opt_message" formatted="false">Пресет Realme C35 (Макс. FPS):\n• разрешение 65%\n• память 1536 МБ\n• авто-рендер: GL4ES, для 1.17+ — LTW/ANGLE если доступен\n• G1GC флаги для ARM64\n• эффекты, облака и тени отключены, дальность 6 чанков\n\nМоды ставятся в папку mods выбранной сборки:\n• Fabric: Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast\n• Forge/NeoForge: Embeddium, Radium (порт Lithium), FerriteCore, EntityCulling, ImmediatelyFast</string>
-    <string name="fxk_opt_apply">Пресет Realme C35</string>
-    <string name="fxk_opt_mods">Установить моды</string>
-    <string name="fxk_opt_close">Закрыть</string>
-    <string name="fxk_opt_preset_applied" formatted="false">Пресет Realme C35 применён: 65%, 1536 МБ, G1GC, эффекты снижены.</string>
-    <string name="fxk_mods_no_loader">Выбранная сборка без Fabric/Forge/NeoForge. Создайте сборку с модлоадером (кнопка с карандашом).</string>
-    <string name="fxk_mods_starting">Устанавливаю моды оптимизации для %1$s…</string>
-    <string name="fxk_account_hint">Аккаунт: нажмите на строку профиля сверху, чтобы войти офлайн или через Microsoft.</string>
-    <string name="fxk_account_hint_land">Вход в аккаунт — строка сверху (офлайн или Microsoft).</string>
-    <string name="fxk_pref_preset_title">Пресет «Realme C35 (Макс. FPS)»</string>
-    <string name="fxk_pref_preset_summary" formatted="false">65% разрешения, 1536 МБ, G1GC, авто-рендер и облегчённая графика</string>
+    <!-- PC-style FXK Visuals launcher UI -->
+    <string name="fxk_play">Играть</string>
+    <string name="fxk_welcome">С возвращением, %1$s.</string>
+    <string name="fxk_dev_tg">tg разработчика: @MyLoveWonhee</string>
+    <string name="fxk_lang">RU</string>
+    <string name="fxk_account_type">Microsoft</string>
+
+    <string name="fxk_sidebar_title">FXK Visuals</string>
+    <string name="fxk_sidebar_subtitle">launcher</string>
+    <string name="fxk_nav_home">Главная</string>
+    <string name="fxk_nav_mods">Моды</string>
+    <string name="fxk_nav_resources">Ресурспаки</string>
+    <string name="fxk_nav_shaders">Шейдеры</string>
+    <string name="fxk_nav_builds">Сборки</string>
+    <string name="fxk_nav_skins">Скины</string>
+    <string name="fxk_open_game_folder">Открыть папку игры</string>
+    <string name="fxk_settings">Настройки</string>
+    <string name="fxk_footer_stats">1.21.4 · Модов: 34 из 34 · 182.2 МБ</string>
+
+    <string name="fxk_hero_label">ТВОЯ СБОРКА</string>
+    <string name="fxk_hero_title_1">Больше, чем</string>
+    <string name="fxk_hero_title_2">Minecraft.</string>
+    <string name="fxk_hero_subtitle">Твоя сборка готова.</string>
+    <string name="fxk_memory_label">ПАМЯТЬ</string>
+    <string name="fxk_memory_value">%1$s ГБ</string>
+    <string name="fxk_account_hint">Ник будет использоваться для офлайн-профиля.</string>
+    <string name="fxk_version_label">ВЕРСИЯ</string>
+    <string name="fxk_version_name">1.21.4 Minecraft | FXK Visuals Fabric</string>
+    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 34 мода</string>
+
+    <string name="fxk_bottom_brand">FXK Visuals</string>
+    <string name="fxk_bottom_chip">Minecraft 1.21.4 · Fabric</string>
+    <string name="fxk_status_ready">Готово к запуску</string>
+    <string name="fxk_status_preparing">Подготовка сборки…</string>
+    <string name="fxk_status_error">Ошибка подготовки сборки</string>
+    <string name="fxk_play_preparing">Сборка ещё распаковывается…</string>
+
+    <string name="fxk_section_mods_title">Моды</string>
+    <string name="fxk_section_mods_subtitle">Все моды, конфиги и настройки из PC-сборки FXK Visuals</string>
+    <string name="fxk_section_resources_title">Ресурспаки</string>
+    <string name="fxk_section_resources_subtitle">Установленные наборы ресурсов из PC-лаунчера</string>
+    <string name="fxk_section_shaders_title">Шейдеры</string>
+    <string name="fxk_section_shaders_subtitle">Установленные наборы шейдеров из PC-лаунчера</string>
+    <string name="fxk_section_builds_title">Сборки</string>
+    <string name="fxk_section_builds_subtitle">В лаунчере оставлена только одна сборка</string>
+    <string name="fxk_section_skins_title">Скины</string>
+    <string name="fxk_section_skins_subtitle">CustomSkinLoader и текущий профиль игрока</string>
+    <string name="fxk_mod_enabled">включён</string>
+    <string name="fxk_mod_disabled">отключён для Android</string>
+    <string name="fxk_section_empty">Папка пуста</string>
+
+    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 34 из 34 (33 активных + cwb отключён для Android)\nКонфиги, ресурспаки и шейдеры распакованы из PC-версии лаунчера.\nПамять по умолчанию: 6 ГБ. Разрешение: 100%.</string>
+    <string name="fxk_skins_details">Текущий аккаунт: %1$s\nТип: офлайн-профиль (можно добавить Microsoft во всплывающем меню сверху).\n\nCustomSkinLoader установлен и настроен из PC-сборки.\nПапка скинов: %2$s</string>
+
+    <!-- Settings strings -->
+    <string name="fxk_opt_preset_applied" formatted="false">Пресет PC-сборки применён: 6 ГБ, 100%, G1GC, авто-рендер.</string>
+    <string name="fxk_pref_preset_title">Пресет «FXK Visuals (PC)»</string>
+    <string name="fxk_pref_preset_summary" formatted="false">6 ГБ ОЗУ, 100% разрешения, G1GC, авто-рендер и графика из PC-сборки</string>
     <string name="fxk_pref_auto_renderer_title">Автовыбор рендера по версии</string>
-    <string name="fxk_pref_auto_renderer_summary">До 1.17 — GL4ES; 1.17+ — LTW/ANGLE при поддержке, иначе GL4ES. Zink не выбирается.</string>
+    <string name="fxk_pref_auto_renderer_summary">Для 1.21.4 выбирается LTW/ANGLE (GLES 3), если доступен, иначе GL4ES. Zink не выбирается.</string>
 </resources>

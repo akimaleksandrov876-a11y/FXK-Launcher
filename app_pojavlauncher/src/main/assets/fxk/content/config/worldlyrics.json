@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "floatingMode": false,
+  "titleWindowScale": 1.05,
+  "lyricWindowScale": 1.05,
+  "floatingTextScale": 1.6500000000000001,
+  "floatingDistance": 5.7,
+  "floatingHeight": 0.1,
+  "floatingOpacity": 0.75,
+  "floatingMaxLines": 5,
+  "floatingAnimation": true,
+  "floatingThroughWalls": true
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "all": "realistic_minecraft_pack:textures/blocks/stone"
+  }
+}

@@ -58,10 +58,10 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
         SwitchPreferenceCompat autoRenderer = requirePreference("autoRenderer", SwitchPreferenceCompat.class);
         autoRenderer.setChecked(LauncherPreferences.PREF_AUTO_RENDERER);
 
-        Preference realmePreset = requirePreference("fxk_realme_preset");
-        realmePreset.setOnPreferenceClickListener(preference -> {
-            FxkOptimization.applyRealmeC35Preset(requireContext());
-            resolutionSeekbar.setValue(FxkOptimization.REALME_C35_RESOLUTION_PERCENT);
+        Preference pcPreset = requirePreference("fxk_realme_preset");
+        pcPreset.setOnPreferenceClickListener(preference -> {
+            FxkOptimization.applyPcPreset(requireContext());
+            resolutionSeekbar.setValue(FxkOptimization.PC_RESOLUTION_PERCENT);
             autoRenderer.setChecked(true);
             if (renderersList.rendererIds.contains("opengles2")) {
                 rendererListPreference.setValue("opengles2");

@@ -1,0 +1,661 @@
+{
+  "Death Effect": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Громкость": 1.0
+    }
+  },
+  "Kill Effect": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Высота души": 5.0
+    }
+  },
+  "Damage Numbers": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Длительность": 1500.0,
+      "Скорость подъема": 1.0,
+      "Размер": 1.0
+    }
+  },
+  "Hit Sound": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Звук": "bell",
+      "Условие": "Все",
+      "Громкость": 1.0
+    }
+  },
+  "Death Sound": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Громкость": 1.0
+    }
+  },
+  "Target ESP": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Игроки": true,
+      "Мобы": true,
+      "Тип": "Кристаллы",
+      "Радиус призраков": 0.55,
+      "Цвет": "Цветовая палитра",
+      "Палитра": -321069,
+      "Размер кристаллов": 0.8,
+      "Радиус кристаллов": 0.55,
+      "Кол-во кристаллов": 20.0,
+      "Анимация": true,
+      "Тип анимации": "По часовой",
+      "Скорость": 1.0
+    }
+  },
+  "Auto Shift": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Триггер": "Оба",
+      "Длительность": 28.0
+    }
+  },
+  "Click Pearl": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Клавиша": -1
+    }
+  },
+  "Elytra Swap": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Клавиша": -1
+    }
+  },
+  "Item Swap": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Первый предмет": "Тотем",
+      "Второй предмет": "Золотое яблоко",
+      "Клавиша": -1
+    }
+  },
+  "Item Helper": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Эндер жемчуг": -11561473,
+      "Хорус": -5153537,
+      "Золотое яблоко": -14006,
+      "Чар. яблоко": -5510,
+      "Зелье лечения": -43691,
+      "Зелье силы": -10882945
+    }
+  },
+  "PvP Helper": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Радиус боя": 7.5
+    }
+  },
+  "PvP Safe": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Reach Circle": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Радиус": 3.0,
+      "Режим": "Линия",
+      "Толщина": 0.14999999,
+      "Цвет": 65280,
+      "Цвет в зоне": 16711680,
+      "Показывать у себя": true,
+      "Только ближайший": false
+    }
+  },
+  "Custom FOV": {
+    "enabled": true,
+    "keyBind": 2,
+    "settings": {
+      "Значение FOV": 110.0,
+      "Статичный FOV": false,
+      "Множитель движения": 1.0,
+      "Множитель прицеливания": 1.0
+    }
+  },
+  "Hit Effect": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Цвет": "Цвет темы",
+      "Цвет удара": 43775,
+      "Цвет тотема": 16766720,
+      "Радиус": 15.0,
+      "Скорость": 1200.0
+    }
+  },
+  "Hit Color": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Цвет": "Цветовая палитра",
+      "Палитра": -8555918,
+      "Прозрачность": 255.0
+    }
+  },
+  "My Nametag": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "No Fluid": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Blink": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Игроки": true,
+      "Свое тело от 3-го лица": true,
+      "Внешний слой": true,
+      "Цвет": "Цветовая палитра",
+      "Палитра": -10441985,
+      "Толщина линии": 2.0,
+      "Прозрачность": 0.90000004
+    }
+  },
+  "Block Overlay": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Режим": "Звезды",
+      "Толщина линий": 1.5,
+      "Цвет": "Цветовая палитра",
+      "Игнорировать глубину": true,
+      "Палитра": -4972826,
+      "Прозрачность шейдера": 0.75,
+      "Анимация": true,
+      "Скорость": 1.0
+    }
+  },
+  "Full Bright": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Сила Gamma": 64.0
+    }
+  },
+  "Item Physic": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Лежать плоско": true,
+      "Убрать подпрыгивание": true,
+      "Вращение в воздухе": true,
+      "Скорость вращения": 300.0
+    }
+  },
+  "Better Minecraft": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Анимация чата": true,
+      "Резкость чата": 1.0,
+      "Анимация сообщений": true,
+      "Резкость сообщений": 1.0,
+      "Анимация хотбара": true,
+      "Резкость хотбара": 1.0,
+      "Анимация TAB": true,
+      "Резкость TAB": 1.0,
+      "Блюр счетчика": false,
+      "Кастомный хот бар": false,
+      "Анимация F5": true,
+      "Резкость F5": 1.0
+    }
+  },
+  "Motion Blur": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Сила размытия": 0.19999999,
+      "Размытие в FreeLook": false
+    }
+  },
+  "Atmosphere": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Насыщенность": true,
+      "Контраст": true,
+      "Сила насыщенности": 1.0799999,
+      "Сила контраста": 1.05
+    }
+  },
+  "Armor Tint": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Источник цвета": "Палитра",
+      "Тип брони": "Все",
+      "Цвет": -1
+    }
+  },
+  "Crosshair": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Длина": 4.0,
+      "Толщина": 1.0,
+      "Разрыв": 3.0,
+      "Динамический разрыв": true,
+      "Краснеть на сущности": true,
+      "Точка в центре": true,
+      "Размер точки": 1.0,
+      "Режим цвета": "Цвет клиента",
+      "Цвет": 16777215
+    }
+  },
+  "Cubes": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Цвет": "Цвет клиента",
+      "Палитра": -16733441
+    }
+  },
+  "Prediction": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "В руке": true,
+      "Жемчуги": true,
+      "Трезубцы": true,
+      "Снежки": true,
+      "Стрелы": true,
+      "Зелья": true,
+      "Предметы": false
+    }
+  },
+  "TNT Timer": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Nimb": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Радиус": 0.45000002,
+      "Толщина": 0.02,
+      "Высота": 0.3,
+      "Цвет": "Цвет клиента",
+      "Палитра": -16733441,
+      "Прозрачность": 0.59999996,
+      "Анимация": true
+    }
+  },
+  "Aspect Ratio": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Режим": "Custom",
+      "Пользовательское": 1.5500001
+    }
+  },
+  "Custom Hand": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Анимация": "Off",
+      "Скорость анимации": 1.7,
+      "Размер анимации": 3.7,
+      "Модель руки": true,
+      "Менять обе руки": false,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0,
+      "Правая X": -0.14,
+      "Правая Y": 0.0,
+      "Правая Z": 0.0,
+      "Левая X": 0.0,
+      "Левая Y": 0.0,
+      "Левая Z": 0.0
+    }
+  },
+  "HUD": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "FPS": true,
+      "Пинг": false,
+      "TPS": false,
+      "Координаты": false,
+      "Скорость (BPS)": false,
+      "Эффекты": false,
+      "Кулдауны": false,
+      "Инвентарь": false,
+      "Кейбинды": false,
+      "TargetHUD": false,
+      "Armor HUD": false,
+      "Музыкальная панель": false,
+      "Счетчик предметов": false,
+      "  - Тотемы": true,
+      "  - Геплы": true,
+      "  - Энч. геплы": true,
+      "  - Перлы": true,
+      "  - Хилки": true,
+      "  - Силки": true,
+      "  - Силка 3 + Скорка 3": true,
+      "Список друзей": false,
+      "Ватермарка": true,
+      "Время": false,
+      "Онлайн пользователи": false,
+      "Уведомления": true,
+      "Сьещение X": 0.0,
+      "Сьещение Y": 0.0
+    }
+  },
+  "Custom Cape": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Тип плаща": "Оригинальный",
+      "Режим ветра": "Нет",
+      "Интенсивность волн": 50.0,
+      "Сила гравитации": 50.0,
+      "Множитель высоты": 6.0,
+      "Множитель страфа": 2.0,
+      "Стиль симуляции": "Плавный"
+    }
+  },
+  "China Hat": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Прикрепить к голове": true,
+      "Прозрачность": 1.0,
+      "Размер": 1.0,
+      "Радуга": false,
+      "Цвет": "Цветовая палитра",
+      "Палитра": -6809576
+    }
+  },
+  "Jump Circle": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Триггер": "При приземлении",
+      "Анимация": "Пульс",
+      "Радуга": false,
+      "Цвет": "Цветовая палитра",
+      "Палитра": -16733441,
+      "Размер": 0.8
+    }
+  },
+  "Trails": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Длина": 250.0,
+      "Цвет": "Цвет клиента",
+      "Палитра": -16733441
+    }
+  },
+  "Fast Search": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Клавиша": -1
+    }
+  },
+  "Mine Helper": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Порог кирки (%)": 10.0
+    }
+  },
+  "Low Armor Notify": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Порог прочности": "Для всех одна",
+      "Порог для всех (%)": 20.0,
+      "Шлем (%)": 20.0,
+      "Нагрудник (%)": 20.0,
+      "Поножи (%)": 20.0,
+      "Ботинки (%)": 20.0,
+      "Шлем": true,
+      "Нагрудник": true,
+      "Поножи": true,
+      "Ботинки": true
+    }
+  },
+  "Buff Notify": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Предупреждение (сек)": 5.0
+    }
+  },
+  "Auto Invisible": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Пить заранее": true,
+      "Время до конца (сек)": 5.0,
+      "Выкидывать пустые": true
+    }
+  },
+  "Click Firework": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Creeper Fuse Timer": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Auto Eat": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Порог еды": 15.0
+    }
+  },
+  "Auto Near": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Задержка": 60.0
+    }
+  },
+  "Death Coords": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Item Scroller": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Задержка (мс)": 50.0
+    }
+  },
+  "No Render": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Убрать покачивание камеры": true,
+      "Убрать тряску урона": true,
+      "Убрать тотем с экрана": false,
+      "Убрать огонь с экрана": true
+    }
+  },
+  "FT Helper": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Трапка": -1,
+      "Показывать радиус (Трапка)": true,
+      "Таймер (Трапка)": true,
+      "Пласт": -1,
+      "Показывать радиус (Пласт)": true,
+      "Таймер (Пласт)": true,
+      "Дезориентация": -1,
+      "Показывать радиус (Дезориентация)": true,
+      "Явная пыль": -1,
+      "Показывать радиус (Явная пыль)": true
+    }
+  },
+  "Free Look": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Клавиша": 342,
+      "Режим": "Hold"
+    }
+  },
+  "Fast Xp": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Скорость": 8.0,
+      "Клавиша": -1
+    }
+  },
+  "Fake Player": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Управление стрелками": true,
+      "AutoTotem": true,
+      "Громкость": 1.0
+    }
+  },
+  "Low Hp": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Порог": 8.0,
+      "Громкость": 1.0
+    }
+  },
+  "Sprint": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Tape Mouse": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Кнопка": "ПКМ",
+      "Режим": "Зажим",
+      "КПС": 10.0
+    }
+  },
+  "Totem Tracker": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Режим уведомления": "Уведомление",
+      "Радиус (блоки)": 8.0,
+      "Отслеживать себя": false
+    }
+  },
+  "Original Item": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Friends": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Фринд бинд": -1
+    }
+  },
+  "Auto Accept": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Принимать": "Всех"
+    }
+  },
+  "Auto Clan Invest": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Отправлять при включении": true
+    }
+  },
+  "Auto Resell": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Интервал": 60.0
+    }
+  },
+  "Anarchy Finder": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Spec Bind": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Бинд клавиши": -1,
+      "Уведомления": true
+    }
+  },
+  "T9 Command": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {}
+  },
+  "Bind Command": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "/event delay": 0,
+      "/hub": -1,
+      "/spawn": -1,
+      "/feed": -1,
+      "/home": -1
+    }
+  },
+  "Chat Helper": {
+    "enabled": true,
+    "keyBind": -1,
+    "settings": {
+      "Анти спам": true,
+      "Сохранение чата": false,
+      "Блюр пароля": true
+    }
+  },
+  "Client Color": {
+    "enabled": false,
+    "keyBind": -1,
+    "settings": {
+      "Цвет": "Цвет темы",
+      "Брать базовый цвет темы": false,
+      "Палитра": -16733441
+    }
+  }
+}

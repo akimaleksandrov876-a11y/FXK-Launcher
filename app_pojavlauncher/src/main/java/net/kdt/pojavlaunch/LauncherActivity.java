@@ -31,6 +31,7 @@ import net.kdt.pojavlaunch.extra.ExtraListener;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
 import net.kdt.pojavlaunch.fragments.SelectAuthFragment;
+import net.kdt.pojavlaunch.fxk.FxkContent;
 import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.modloaders.modpacks.ModloaderInstallTracker;
@@ -60,6 +61,7 @@ public class LauncherActivity extends BaseActivity {
             });
 
     private mcAccountSpinner mAccountSpinner;
+    private View mAccountTypeChip;
     private FragmentContainerView mFragmentView;
     private ImageButton mSettingsButton;
     private ProgressLayout mProgressLayout;
@@ -73,6 +75,9 @@ public class LauncherActivity extends BaseActivity {
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_menu_settings : R.drawable.ic_menu_home));
+            int overlayVisibility = f instanceof MainMenuFragment ? View.VISIBLE : View.GONE;
+            if (mAccountSpinner != null) mAccountSpinner.setVisibility(overlayVisibility);
+            if (mAccountTypeChip != null) mAccountTypeChip.setVisibility(overlayVisibility);
         }
     };
 
@@ -168,7 +173,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected boolean shouldIgnoreNotch() {
-        return getResources().getConfiguration().orientation == ORIENTATION_PORTRAIT;
+        return false;
     }
 
     @Override
@@ -179,6 +184,8 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Single 1.21.4 Fabric build + default offline account + PC defaults.
+        FxkContent.bootstrap(this);
         setContentView(R.layout.activity_pojav_launcher);
         FragmentManager fragmentManager = getSupportFragmentManager();
         // If we don't have a back stack root yet...
@@ -355,6 +362,7 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mAccountSpinner = findViewById(R.id.account_spinner);
+        mAccountTypeChip = findViewById(R.id.fxk_account_type);
         mProgressLayout = findViewById(R.id.progress_layout);
     }
 }

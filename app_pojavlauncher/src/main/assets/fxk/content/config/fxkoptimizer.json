@@ -1,0 +1,19 @@
+{
+    "configVersion":  4,
+    "enabled":  true,
+    "tuneInstalledOptimizationMods":  true,
+    "targetFps":  60,
+    "simulationDistance":  5,
+    "entityDistanceScale":  0.5,
+    "smoothChunkLoading":  true,
+    "resizeLargeWindow":  true,
+    "windowWidth":  1280,
+    "windowHeight":  720,
+    "useZakoOptRenderScale":  true,
+    "renderScalePercent":  75,
+    "disableDecorativeAnimations":  true,
+    "aggressiveParticleCulling":  true,
+    "aggressiveEntityCulling":  true,
+    "applyGameProfileOnce":  true,
+    "gameProfileApplied":  true
+}

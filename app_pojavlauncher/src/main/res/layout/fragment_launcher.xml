@@ -5,206 +5,633 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/fxk_bg_window"
-    android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp">
+    android:orientation="horizontal">
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:overScrollMode="never"
-        android:scrollbars="none">
+    <!-- ==================== SIDEBAR ==================== -->
+    <LinearLayout
+        android:layout_width="148dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/fxk_sidebar_bg"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="5dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="3dp"
+            android:paddingEnd="2dp"
             android:paddingBottom="8dp">
 
             <ImageView
-                android:layout_width="92dp"
-                android:layout_height="92dp"
-                android:contentDescription="@string/app_short_name"
-                android:src="@drawable/ic_fxk_launcher_foreground" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:fontFamily="sans-serif-black"
-                android:letterSpacing="0.09"
-                android:text="FXK LAUNCHER"
-                android:textColor="@color/primary_text"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center"
-                android:text="@string/fxk_tagline"
-                android:textColor="@color/fxk_accent_soft"
-                android:textSize="12sp" />
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:contentDescription="@string/fxk_sidebar_title"
+                android:src="@drawable/fxk_logo" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/fxk_card_glass"
-                android:elevation="4dp"
-                android:orientation="vertical"
-                android:padding="18dp">
+                android:layout_marginStart="7dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.12"
-                    android:text="@string/fxk_card_profile_title"
-                    android:textColor="@color/fxk_accent_soft"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/fxk_profile_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:text="@string/fxk_summary_loading"
-                    android:textColor="@color/primary_text"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/fxk_renderer_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textColor="@color/secondary_text"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/fxk_ram_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@color/secondary_text"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/fxk_mods_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/fxk_summary_mods"
-                    android:textColor="@color/fxk_accent_soft"
+                    android:fontFamily="sans-serif-black"
+                    android:text="@string/fxk_sidebar_title"
+                    android:textColor="@color/fxk_text_primary"
                     android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.12"
+                    android:text="@string/fxk_sidebar_subtitle"
+                    android:textColor="@color/fxk_text_muted"
+                    android:textSize="8sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/fxk_nav_home"
+            android:layout_width="match_parent"
+            android:layout_height="31dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/fxk_nav_active"
+            android:drawableStart="@drawable/ic_fxk_nav_home"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_nav_home"
+            android:textColor="@color/fxk_text_primary"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/fxk_nav_mods"
+            android:layout_width="match_parent"
+            android:layout_height="31dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/fxk_nav_item"
+            android:drawableStart="@drawable/ic_fxk_nav_mods"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_nav_mods"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/fxk_nav_resources"
+            android:layout_width="match_parent"
+            android:layout_height="31dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/fxk_nav_item"
+            android:drawableStart="@drawable/ic_fxk_nav_resources"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_nav_resources"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/fxk_nav_shaders"
+            android:layout_width="match_parent"
+            android:layout_height="31dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/fxk_nav_item"
+            android:drawableStart="@drawable/ic_fxk_nav_shaders"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_nav_shaders"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/fxk_nav_builds"
+            android:layout_width="match_parent"
+            android:layout_height="31dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/fxk_nav_item"
+            android:drawableStart="@drawable/ic_fxk_nav_builds"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_nav_builds"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/fxk_nav_skins"
+            android:layout_width="match_parent"
+            android:layout_height="31dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/fxk_nav_item"
+            android:drawableStart="@drawable/ic_fxk_nav_skins"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_nav_skins"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="10sp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="3dp"
+            android:background="@drawable/fxk_divider" />
+
+        <TextView
+            android:id="@+id/fxk_open_folder"
+            android:layout_width="match_parent"
+            android:layout_height="29dp"
+            android:background="@drawable/fxk_nav_item"
+            android:drawableStart="@drawable/ic_fxk_nav_folder"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_open_game_folder"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/fxk_settings_button"
+            android:layout_width="match_parent"
+            android:layout_height="29dp"
+            android:background="@drawable/fxk_nav_item"
+            android:drawableStart="@drawable/ic_fxk_nav_settings"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:text="@string/fxk_settings"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/fxk_footer_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:lineSpacingExtra="1dp"
+            android:maxLines="2"
+            android:text="@string/fxk_footer_stats"
+            android:textColor="@color/fxk_text_muted"
+            android:textSize="7.5sp" />
+    </LinearLayout>
+
+    <!-- ==================== MAIN AREA ==================== -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="10dp">
+
+        <!-- Top bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="214dp">
+
+            <TextView
+                android:id="@+id/fxk_greeting"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:text="@string/fxk_welcome"
+                android:textColor="@color/fxk_text_primary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:text="@string/fxk_dev_tg"
+                android:textColor="@color/fxk_text_muted"
+                android:textSize="8sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="21dp"
+                android:background="@drawable/fxk_chip"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:text="@string/fxk_lang"
+                android:textColor="@color/fxk_accent_soft"
+                android:textSize="8sp" />
+        </LinearLayout>
+
+        <!-- Content sections -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- HOME -->
+            <LinearLayout
+                android:id="@+id/fxk_section_home"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/fxk_card_dark"
+                    android:clipToOutline="true">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/fxk_hero" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/fxk_hero_overlay" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.17"
+                            android:text="@string/fxk_hero_label"
+                            android:textColor="@color/fxk_accent_soft"
+                            android:textSize="8sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:fontFamily="sans-serif-black"
+                            android:text="@string/fxk_hero_title_1"
+                            android:textColor="@color/fxk_text_primary"
+                            android:textSize="22sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-black"
+                            android:text="@string/fxk_hero_title_2"
+                            android:textColor="@color/fxk_pink"
+                            android:textSize="22sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/fxk_hero_subtitle"
+                            android:textColor="@color/fxk_text_primary"
+                            android:textSize="10sp" />
+
+                        <Space
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="bottom"
+                            android:orientation="horizontal">
+
+                            <!-- RAM control -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@drawable/fxk_memory_box"
+                                android:orientation="vertical"
+                                android:paddingStart="9dp"
+                                android:paddingTop="7dp"
+                                android:paddingEnd="9dp"
+                                android:paddingBottom="6dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:letterSpacing="0.15"
+                                        android:text="@string/fxk_memory_label"
+                                        android:textColor="@color/fxk_accent_soft"
+                                        android:textSize="7.5sp" />
+
+                                    <TextView
+                                        android:id="@+id/fxk_ram_value"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="sans-serif-black"
+                                        android:text="6 ГБ"
+                                        android:textColor="@color/fxk_text_primary"
+                                        android:textSize="10sp" />
+                                </LinearLayout>
+
+                                <SeekBar
+                                    android:id="@+id/fxk_ram_seekbar"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="24dp"
+                                    android:layout_marginTop="1dp"
+                                    android:max="20"
+                                    android:paddingStart="0dp"
+                                    android:paddingEnd="0dp"
+                                    android:progress="8"
+                                    android:progressDrawable="@drawable/fxk_seekbar_progress"
+                                    android:splitTrack="false"
+                                    android:thumb="@drawable/fxk_seekbar_thumb" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/fxk_account_hint"
+                                    android:textColor="@color/fxk_text_muted"
+                                    android:textSize="7.5sp" />
+                            </LinearLayout>
+
+                            <!-- Version card -->
+                            <LinearLayout
+                                android:layout_width="165dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="7dp"
+                                android:background="@drawable/fxk_card_soft"
+                                android:orientation="vertical"
+                                android:padding="9dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:letterSpacing="0.15"
+                                    android:text="@string/fxk_version_label"
+                                    android:textColor="@color/fxk_accent_soft"
+                                    android:textSize="7.5sp" />
+
+                                <TextView
+                                    android:id="@+id/fxk_version_name"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="sans-serif-black"
+                                    android:maxLines="2"
+                                    android:text="@string/fxk_version_name"
+                                    android:textColor="@color/fxk_text_primary"
+                                    android:textSize="9.5sp" />
+
+                                <TextView
+                                    android:id="@+id/fxk_version_meta"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:maxLines="2"
+                                    android:text="@string/fxk_version_meta"
+                                    android:textColor="@color/fxk_text_muted"
+                                    android:textSize="7.5sp" />
+
+                                <TextView
+                                    android:id="@+id/fxk_version_renderer"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:textColor="@color/fxk_accent_soft"
+                                    android:textSize="7sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </FrameLayout>
             </LinearLayout>
 
+            <!-- CONTENT SECTION (mods / resourcepacks / shaders / builds / skins) -->
             <LinearLayout
+                android:id="@+id/fxk_section_content"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/fxk_card_glass"
-                android:elevation="4dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/fxk_card_dark"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="14dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.12"
-                    android:text="@string/fxk_version_title"
-                    android:textColor="@color/fxk_accent_soft"
-                    android:textSize="11sp" />
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.kdt.mcgui.mcVersionSpinner
-                        android:id="@+id/mc_version_spinner"
+                    <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="50dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:drawableEnd="@drawable/fxk_chevron"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@color/primary_text"
-                        android:textStyle="bold"
-                        app:drawableEndPadding="6dp"
-                        app:drawableEndSize="22dp"
-                        app:drawableStartIntegerScaling="true"
-                        app:drawableStartSize="38dp" />
+                        android:orientation="vertical">
 
-                    <ImageButton
-                        android:id="@+id/edit_profile_button"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:background="@drawable/fxk_icon_button"
-                        android:contentDescription="@string/global_edit"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_edit_profile" />
+                        <TextView
+                            android:id="@+id/fxk_section_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-black"
+                            android:textColor="@color/fxk_text_primary"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/fxk_section_subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/fxk_text_muted"
+                            android:textSize="8.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/fxk_section_action"
+                        android:layout_width="wrap_content"
+                        android:layout_height="27dp"
+                        android:background="@drawable/fxk_chip_accent"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="@string/fxk_open_game_folder"
+                        android:textColor="@color/fxk_text_primary"
+                        android:textSize="8sp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
-                <TextView
+                <View
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/fxk_version_hint"
-                    android:textColor="@color/secondary_text"
-                    android:textSize="11sp" />
-            </LinearLayout>
+                    android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/fxk_divider" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/optimization_button"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/fxk_button_glass"
-                android:drawableStart="@drawable/ic_fxk_bolt"
-                android:drawablePadding="8dp"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center_vertical|center_horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:text="@string/fxk_opt_button"
-                android:textColor="@color/primary_text"
-                android:textSize="13sp" />
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:overScrollMode="never"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/fxk_section_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="4dp" />
+                </ScrollView>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Bottom bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="2dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/fxk_bottom_brand"
+                android:src="@drawable/fxk_logo" />
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginStart="5dp"
+                android:fontFamily="sans-serif-black"
+                android:text="@string/fxk_bottom_brand"
+                android:textColor="@color/fxk_text_primary"
+                android:textSize="9.5sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/fxk_chip"
                 android:gravity="center"
-                android:text="@string/fxk_account_hint"
-                android:textColor="@color/secondary_text"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/fxk_bottom_chip"
+                android:textColor="@color/fxk_text_primary"
+                android:textSize="7.5sp" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <View
+                android:id="@+id/fxk_status_dot"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/fxk_dot_pending" />
+
+            <TextView
+                android:id="@+id/fxk_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/fxk_status_ready"
+                android:textColor="@color/fxk_text_muted"
+                android:textSize="8.5sp" />
+
+            <TextView
+                android:id="@+id/play_button"
+                android:layout_width="112dp"
+                android:layout_height="34dp"
+                android:background="@drawable/fxk_play_button"
+                android:clickable="true"
+                android:drawableStart="@drawable/ic_fxk_play"
+                android:drawablePadding="4dp"
+                android:focusable="true"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:paddingStart="6dp"
+                android:paddingEnd="10dp"
+                android:text="@string/fxk_play"
+                android:textAllCaps="false"
+                android:textColor="@color/fxk_text_primary"
                 android:textSize="11sp" />
         </LinearLayout>
-    </ScrollView>
-
-    <com.kdt.mcgui.MineButton
-        android:id="@+id/play_button"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="10dp"
-        android:text="@string/fxk_play"
-        android:textAllCaps="true"
-        android:textSize="17sp" />
+    </LinearLayout>
 </LinearLayout>

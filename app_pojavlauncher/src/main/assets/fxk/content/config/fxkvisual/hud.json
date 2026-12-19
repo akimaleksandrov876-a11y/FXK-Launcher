@@ -1,0 +1,52 @@
+{
+  "Music Bar": {
+    "x": 351.67175,
+    "y": 6.0,
+    "enabled": false
+  },
+  "Potions": {
+    "x": 10.0,
+    "y": 100.0,
+    "enabled": false
+  },
+  "CoolDowns": {
+    "x": 10.0,
+    "y": 200.0,
+    "enabled": false
+  },
+  "Inventory": {
+    "x": 10.0,
+    "y": 300.0,
+    "enabled": false
+  },
+  "ItemCounter": {
+    "x": 10.0,
+    "y": 339.07654,
+    "enabled": false
+  },
+  "Keybinds": {
+    "x": 10.0,
+    "y": 140.0,
+    "enabled": false
+  },
+  "TargetHUD": {
+    "x": 401.39618,
+    "y": 396.76007,
+    "enabled": false
+  },
+  "Armor": {
+    "x": 618.4219,
+    "y": 457.62054,
+    "enabled": false
+  },
+  "Friend List": {
+    "x": 10.0,
+    "y": 230.0,
+    "enabled": false
+  },
+  "Notifications": {
+    "x": 730.0394,
+    "y": 351.14355,
+    "enabled": true
+  }
+}

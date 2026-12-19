@@ -1,0 +1,14 @@
+# Don't change this! Version used to track needed updates.
+version = 1
+disableParticles = false
+byTypeReductions = {  }
+maxParticlesPerSheet = 2048
+particleRenderDistanceMultiplier = 0.5
+asynchronousTicking = true
+cullingBlacklist = [  ]
+cullingBehavior = "AGGRESSIVE"
+reduceAllChance = 0.35
+reduceDecreasedChance = 0.65
+turnOffPotionParticlesV2 = [
+    "NONE"
+]

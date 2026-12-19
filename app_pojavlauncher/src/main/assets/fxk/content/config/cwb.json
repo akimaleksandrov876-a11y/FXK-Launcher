@@ -1,0 +1,27 @@
+{
+  "fullscreenMode": "EXCLUSIVE",
+  "preferredFullscreenMode": "EXCLUSIVE",
+  "exclusiveFullscreenType": "@default",
+  "borderlessFullscreenType": "@borderless",
+  "windowedFullscreenType": "@windowed",
+  "useDelayedFullscreen": true,
+  "useScaledFramebuffer": true,
+  "autoHideDock": false,
+  "autoHideMenuBar": false,
+  "pauseOnLostFocusDuringMultiplayer": true,
+  "linux": {
+    "exclusiveFullscreenType": "minecraft:default",
+    "borderlessFullscreenType": "linux:borderless",
+    "windowedFullscreenType": "minecraft:maximized"
+  },
+  "macos": {
+    "exclusiveFullscreenType": "minecraft:default",
+    "borderlessFullscreenType": "macos:borderless",
+    "windowedFullscreenType": "macos:windowed"
+  },
+  "windows": {
+    "exclusiveFullscreenType": "minecraft:default",
+    "borderlessFullscreenType": "minecraft:windowed",
+    "windowedFullscreenType": "windows:windowed"
+  }
+}

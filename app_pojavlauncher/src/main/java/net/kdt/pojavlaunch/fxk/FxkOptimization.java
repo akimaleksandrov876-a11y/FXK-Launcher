@@ -18,15 +18,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Central place for FXK Launcher defaults and the Realme C35 "Max FPS" profile.
+ * Central place for FXK Launcher defaults, the single 1.21.4 Fabric build and renderer choice.
  * Kept in a separate package so upstream PojavLauncher code stays easy to update.
  */
 public final class FxkOptimization {
-    public static final int REALME_C35_RAM_MB = 1536;
-    public static final int REALME_C35_RESOLUTION_PERCENT = 65;
+    public static final int PC_RAM_MB = FxkContent.DEFAULT_RAM_MB;
+    public static final int PC_RESOLUTION_PERCENT = FxkContent.DEFAULT_RESOLUTION_PERCENT;
 
     /**
-     * Safe G1GC tuning for Java 8/17/21 on ARM64 mobile CPUs (Unisoc Tiger T616).
+     * Safe G1GC tuning for Java 8/17/21 on ARM64 mobile CPUs.
      * The flags avoid experimental options so the same profile works with every bundled runtime.
      */
     public static final String[] DEFAULT_JVM_FLAGS = new String[]{
@@ -65,18 +65,18 @@ public final class FxkOptimization {
         return new ArrayList<>(Arrays.asList(DEFAULT_JVM_FLAGS));
     }
 
-    /** Applies the complete Realme C35 Max FPS preset (settings + in-game options). */
-    public static void applyRealmeC35Preset(Context context) {
+    /** Applies the PC FXK Visuals preset: 6 GB RAM, 100% resolution, auto renderer, G1GC. */
+    public static void applyPcPreset(Context context) {
         LauncherPreferences.DEFAULT_PREF.edit()
                 .putString("renderer", "opengles2")
                 .putBoolean("autoRenderer", true)
-                .putInt("allocation", REALME_C35_RAM_MB)
-                .putInt("resolutionRatio", REALME_C35_RESOLUTION_PERCENT)
+                .putInt("allocation", PC_RAM_MB)
+                .putInt("resolutionRatio", PC_RESOLUTION_PERCENT)
                 .putString("javaArgs", DEFAULT_JVM_ARGS)
-                .putBoolean("fxkRealmePresetApplied", true)
                 .apply();
         LauncherPreferences.loadPreferences(context);
-        applyGraphicsOptions(getCurrentGameDir());
+        // Do not overwrite the bundled PC options.txt when it already exists.
+        applyDefaultGraphicsIfNeeded(getCurrentGameDir());
     }
 
     /**

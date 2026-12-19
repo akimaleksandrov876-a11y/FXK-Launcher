@@ -1,0 +1,22 @@
+{
+  "clickGuiScale": 1.0,
+  "clickGuiTransparency": 0.72,
+  "clickGuiBlur": 2.7,
+  "clickGuiKeyBind": 344,
+  "gpsQuickBindKey": 313,
+  "hudScale": 1.0442234,
+  "hudTransparency": 0.35,
+  "hudBlur": 3.589015,
+  "linkHudToClickGui": false,
+  "language": "ru",
+  "clickGuiCategory": "COMBAT",
+  "clickGuiContentView": "MODULE_LIST",
+  "clickGuiSelectedModule": "",
+  "clickGuiSearchQuery": "",
+  "clickGuiModuleListScroll": 0.0,
+  "clickGuiModuleSettingsScroll": 0.0,
+  "clickGuiThemeScroll": 0.0,
+  "clickGuiClientSettingsScroll": 0.0,
+  "useCustomMainMenu": false,
+  "activeProfileName": ""
+}

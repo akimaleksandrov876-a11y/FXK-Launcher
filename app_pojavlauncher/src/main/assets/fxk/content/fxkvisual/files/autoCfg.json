@@ -1,0 +1,1076 @@
+{
+  "modules": {
+    "interface": {
+      "bind": -1,
+      "state": true,
+      "GUI Key": 299,
+      "Save Opened Settings": false,
+      "HUD Elements": "UserHud,Target HUD"
+    },
+    "language": {
+      "bind": -1,
+      "state": false,
+      "Язык / Language": "RU"
+    },
+    "norender": {
+      "bind": -1,
+      "state": false,
+      "Elements": ""
+    },
+    "nameprotect": {
+      "bind": -1,
+      "state": false,
+      "Name": "Protect",
+      "Friends": true,
+      "Color": -1,
+      "Text Style": ""
+    },
+    "fake player": {
+      "bind": -1,
+      "Auto Totem": true,
+      "Regen": true,
+      "Remove Fake": false
+    },
+    "rpc": {
+      "bind": -1,
+      "state": false,
+      "RPC State": "NAME",
+      "Custom State Text": "Playing with RivalVisual"
+    },
+    "guisounds": {
+      "bind": -1,
+      "state": false,
+      "Volume": 50.0,
+      "Hover Sound": "scroll",
+      "Open GUI Sound": "open",
+      "Close GUI Sound": "close",
+      "Open Settings Sound": "gui_open",
+      "Close Settings Sound": "gui_close",
+      "Enable Sound": "enable",
+      "Disable Sound": "disable"
+    },
+    "theme": {
+      "bind": -1,
+      "state": true
+    },
+    "liquidglass": {
+      "bind": -1,
+      "state": true,
+      "Fresnel Power": 50.0,
+      "Distort Strength": 0.08,
+      "Use Blur": true,
+      "Blur Offset": 1.0,
+      "Blur Quality": 1.0,
+      "Elasticity": 5.0,
+      "Background Color": -1
+    },
+    "friends manager": {
+      "bind": -1,
+      "state": false
+    },
+    "config manager": {
+      "bind": -1,
+      "state": false
+    },
+    "item highlighter": {
+      "bind": -1,
+      "state": false,
+      "Paint Held Item": true
+    },
+    "custom loading screen": {
+      "bind": -1,
+      "state": false,
+      "Style": "Winvi"
+    },
+    "wallpaper": {
+      "bind": -1,
+      "state": false,
+      "GIF File": "None"
+    },
+    "globals": {
+      "bind": -1,
+      "state": false,
+      "Display Mode": "Icon"
+    },
+    "hitsound": {
+      "bind": -1,
+      "state": false,
+      "Random Pitch": false,
+      "Sound Type": "GET",
+      "Volume": 50.0
+    },
+    "kill sound": {
+      "bind": -1,
+      "state": false,
+      "Sound": "KILL_1",
+      "Volume": 1.0,
+      "Pitch": 1.0
+    },
+    "cape": {
+      "bind": -1,
+      "state": false,
+      "Cape Texture": "yellow",
+      "Cape Color": -1
+    },
+    "aspectratio": {
+      "bind": -1,
+      "state": false,
+      "Aspect Ratio": {
+        "state": true,
+        "Use Preset": false,
+        "Preset": "16:9",
+        "Ratio": 0.65
+      },
+      "Rofl Settings": {
+        "state": false,
+        "Rofl Mode": false,
+        "Rofl Intensity": 0.5,
+        "Rofl Speed": 1.0
+      }
+    },
+    "zoom": {
+      "bind": -1,
+      "state": false,
+      "Bind": -1
+    },
+    "autosprint": {
+      "bind": -1,
+      "state": false
+    },
+    "thirdperson": {
+      "bind": -1,
+      "state": false,
+      "Bind": -1,
+      "Side": "Back"
+    },
+    "clickfriend": {
+      "bind": -1,
+      "state": false,
+      "Add Friend": -1
+    },
+    "dynamic island": {
+      "bind": -1,
+      "state": false,
+      "Show on Main Menu": true,
+      "Display Mode": "Time",
+      "Show Outline": true,
+      "Show Media Preview": true,
+      "Show PvP Mode": true,
+      "Use Album Color": true
+    },
+    "viewmodel": {
+      "bind": -1,
+      "state": false,
+      "Main Hand X": 0.0,
+      "Main Hand Y": 0.0,
+      "Main Hand Z": 0.0,
+      "Off Hand X": 0.0,
+      "Off Hand Y": 0.0,
+      "Off Hand Z": 0.0
+    },
+    "swing animation": {
+      "bind": -1,
+      "state": false,
+      "Preset": "Exhibit"
+    },
+    "totem animation": {
+      "bind": -1,
+      "state": false,
+      "Test Animation": false,
+      "Mode": "Circular",
+      "Speed": 5.0
+    },
+    "shield indicator": {
+      "bind": -1,
+      "state": false,
+      "Ready": -16711936,
+      "Cooldown": -65536,
+      "Smooth Transition": true,
+      "Intensity": 1.0
+    },
+    "armor durability": {
+      "bind": -1,
+      "state": false,
+      "Full Durability": -16711936,
+      "Low Durability": -65536,
+      "Smooth Transition": true,
+      "Intensity": 1.0,
+      "Only Damaged": false
+    },
+    "arrows": {
+      "bind": -1,
+      "state": true,
+      "Texture": "Default",
+      "Size": 20.0
+    },
+    "target hud": {
+      "bind": -1,
+      "state": true,
+      "Follow Target": false,
+      "Display Time": 5.0,
+      "Particles": true,
+      "Transparent Background": false
+    },
+    "userhud": {
+      "bind": -1,
+      "state": true,
+      "Transparent Background": false
+    },
+    "armor": {
+      "bind": -1,
+      "state": false,
+      "Auto Position": false,
+      "Transparent Background": false,
+      "Slot Backgrounds": true,
+      "Durability Bar": true,
+      "Layout": "Horizontal"
+    },
+    "inventory": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Hide Header": false,
+      "Sub Background": true
+    },
+    "hotbar": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Custom Overlay": false
+    },
+    "potions": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Sub Background": true,
+      "Sort Effects": false
+    },
+    "cool downs": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Sub Background": true
+    },
+    "friend list": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Sub Background": true
+    },
+    "score board": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Sub Background": true,
+      "Vanilla Text": false
+    },
+    "coordinates info": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Show XYZ": true,
+      "Show BPS": true
+    },
+    "tps info": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Show TPS": true,
+      "Show Ping": true
+    },
+    "kill feed": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false
+    },
+    "notifications": {
+      "bind": -1,
+      "state": false,
+      "Notifications": "Module Switch,Item Pick Up"
+    },
+    "boss bars": {
+      "bind": -1,
+      "state": false
+    },
+    "pvp consumables": {
+      "bind": -1,
+      "state": false,
+      "Orientation": "Horizontal",
+      "Transparent Background": false
+    },
+    "key binds": {
+      "bind": -1,
+      "state": false,
+      "Transparent Background": false,
+      "Sub Background": true
+    },
+    "target render": {
+      "bind": -1,
+      "state": false,
+      "Target Esp Type": "Firefly Circle",
+      "Advanced Settings": true,
+      "Color On Hit": true,
+      "Hit Color": -65536,
+      "Target Type": "Players,Mobs",
+      "Life Time": 5.0,
+      "Cube Settings": {
+        "state": true,
+        "Texture": "MARKER",
+        "Cube Size": 1.8
+      },
+      "Circle Settings": {
+        "state": true,
+        "White Outline": true,
+        "Circle Fill": true,
+        "Circle Radius": 0.8,
+        "Circle Speed": 1.0
+      },
+      "Ghost Settings": {
+        "state": true,
+        "Length": 12.0,
+        "Radius": 100.0,
+        "Start Size": 33.0,
+        "End Size": 8.8,
+        "Speed": 1.0,
+        "Brightness": 100.0,
+        "Ghost Style": "PLASMA",
+        "Ghost Animation": "Default",
+        "Ghost Trajectory": "Orbit",
+        "Ghost Count": 3.0,
+        "Trail Length": 21.0
+      },
+      "Crystal Settings": {
+        "state": true,
+        "Size": 0.3,
+        "Speed": 1.3,
+        "Glow Transparency": 0.3,
+        "White Crystals": true,
+        "Crystal Direction": "Up",
+        "Crystal Rotation": "Orbit",
+        "Crystal Position": "Wave",
+        "Use Shader": false,
+        "Shader Type": "Wave",
+        "Shader Speed": 1.0,
+        "Shader Scale": 1.0
+      },
+      "Player Crystal Distance": 0.7,
+      "Sphere Settings": {
+        "state": true,
+        "Sphere Radius": 1.0,
+        "Sphere Segments": 6.0,
+        "Sphere Alpha": 0.5,
+        "Sphere Textures": "Heart",
+        "Sphere Height": 0.15
+      },
+      "Spiral Settings": {
+        "state": true,
+        "Spiral Radius": 0.75,
+        "Spiral Speed": 1.0,
+        "Spiral Count": 3.0,
+        "Spiral Thickness": 0.1,
+        "Spiral Trajectory": "Helix"
+      },
+      "Ghost Circle Settings": {
+        "state": true,
+        "Ghost Circle Radius": 0.8,
+        "Ghost Circle Speed": 3.0
+      },
+      "Firefly Circle Settings": {
+        "state": true,
+        "Firefly Circle Radius": 0.7,
+        "Firefly Circle Speed": 0.5,
+        "Firefly Circle Size": 0.4,
+        "Firefly Bloom Size": 0.3
+      }
+    },
+    "china hat": {
+      "bind": -1,
+      "state": false,
+      "Alpha": 70.0,
+      "Height": 40.0,
+      "Only Friends": false,
+      "Use Shader": false,
+      "Shader Type": "FBM",
+      "Shader Speed": 1.0,
+      "Shader Scale": 1.0,
+      "Advanced Settings": false,
+      "Tip Height": 26.0,
+      "Base Radius": 51.0
+    },
+    "hit color": {
+      "bind": -1,
+      "state": false,
+      "Color Mode": "Client Color",
+      "Hit Color": 16711680,
+      "Alpha": 100.0,
+      "Fade Speed": 2.0
+    },
+    "jump circles": {
+      "bind": -1,
+      "state": false,
+      "Visual Settings": {
+        "state": true,
+        "Style": "CIRCLE",
+        "Animation": "Bounce",
+        "Live Time": 1.0,
+        "Only Friends": false,
+        "Advanced Settings": false,
+        "Brighter Glow": true,
+        "Scale": 60.67,
+        "Spin Speed": 3.0
+      }
+    },
+    "trails": {
+      "bind": -1,
+      "state": false,
+      "Trail Settings": {
+        "state": true,
+        "Style": "FADE",
+        "Length": 0.3,
+        "Opacity": 1.0,
+        "Fade Strength": 0.93,
+        "Only Friends": false,
+        "Use Shader": false,
+        "Shader Type": "FBM",
+        "Shader Speed": 50.0,
+        "Shader Scale": 5.0,
+        "Advanced Settings": false,
+        "First Person": false
+      }
+    },
+    "blink": {
+      "bind": -1,
+      "state": false,
+      "Style": "Box",
+      "Trigger": "Always",
+      "Show": "Only Me",
+      "First Person": true,
+      "Fade Mode": "Smooth",
+      "Color Mode": "Client Color",
+      "Color": -1,
+      "Fill": false,
+      "Dashed Outline": false,
+      "Animate Dash": true,
+      "My Lifetime": 0.6,
+      "Use Shader": false,
+      "Shader Type": "FBM",
+      "Shader Speed": 100.0,
+      "Shader Scale": 5.0
+    },
+    "ghost nimb": {
+      "bind": -1,
+      "state": false,
+      "Visual Settings": {
+        "state": true,
+        "Length": 100.0,
+        "Radius": 70.0,
+        "Start Size": 25.0,
+        "End Size": 20.0,
+        "Y Offset": 0.8,
+        "Animation Speed": 0.1,
+        "Brightness": 0.0,
+        "Ghost Style": "PLASMA",
+        "Only Friends": false
+      }
+    },
+    "hit bubbles": {
+      "bind": -1,
+      "state": false,
+      "Visual Settings": {
+        "state": true,
+        "Style": "CIRCLE",
+        "Life Time": 1.0,
+        "Advanced Settings": false,
+        "Animation": "Bounce",
+        "Scale": 100.0,
+        "Speed": 1.0
+      }
+    },
+    "hitbox": {
+      "bind": -1,
+      "state": false,
+      "Color Mode": "Client Color",
+      "Render Mode": "Both",
+      "Highlight": "On Hit",
+      "Hit Color": -44976,
+      "Alpha": 0.33,
+      "Padding": 0.08,
+      "Advanced Settings": false,
+      "Show On Self": false,
+      "Show On Friends": true,
+      "Entity Type": "Players",
+      "Dashed Outline": false,
+      "Dash Density": 1.0,
+      "Animate Dash": true,
+      "Gradient Speed": 7.0,
+      "Use Shader": false,
+      "Shader Type": "FBM",
+      "Shader Speed": 1.0,
+      "Shader Scale": 1.0
+    },
+    "hitpoint": {
+      "bind": -1,
+      "state": false,
+      "Color Mode": "Client Color",
+      "Color": -54742,
+      "Size": 0.18,
+      "Lifetime": 1.0,
+      "Animation": false,
+      "Glow": true,
+      "Outline": true
+    },
+    "hands": {
+      "bind": -1,
+      "state": false,
+      "Effects": "Glow",
+      "Hands Shader": "Color Visuals",
+      "Use Item Color": true,
+      "Shader Color": -16711681,
+      "Glow Color": 1073676288,
+      "Outline Color": -65536,
+      "Glow Intensity": 3.0,
+      "Outline Thickness": 2.0,
+      "Show Vanilla Hand": true,
+      "Enchantment Glint": false
+    },
+    "chams": {
+      "bind": -1,
+      "state": false,
+      "Apply to Self": false,
+      "Apply to Players": true,
+      "Apply to Mobs": false,
+      "Chams Color": -1,
+      "Glow": false,
+      "Glow Quality": 1.0,
+      "Glow Intensity": 15.0,
+      "Glow Alpha": 0.1
+    },
+    "custom crystals": {
+      "bind": -1,
+      "state": false,
+      "Color Mode": "Client Color",
+      "Box Size": 1.1,
+      "Height Offset": 1.0,
+      "Rotation Speed": 1.5,
+      "Fill Alpha": 180.0,
+      "Outline Alpha": 220.0,
+      "Double Rotation": true,
+      "Glow Effect": true,
+      "Glow Size": 2.5,
+      "Solid Lines": true
+    },
+    "dog": {
+      "bind": -1,
+      "state": false
+    },
+    "ambience": {
+      "bind": -1,
+      "state": false,
+      "Mode": "Day",
+      "Time": 1000.0,
+      "Saturation": 0.0,
+      "Brightness": 0.0
+    },
+    "bright": {
+      "bind": -1,
+      "state": false,
+      "Mode": "Gamma",
+      "Brightness": 1.0
+    },
+    "custom fog": {
+      "bind": -1,
+      "state": false,
+      "Distance": 100.0,
+      "Custom Color": false,
+      "Fog Color": -1
+    },
+    "custom weather": {
+      "bind": -1,
+      "state": false,
+      "Weather": "Clear"
+    },
+    "sky color": {
+      "bind": -1,
+      "state": false,
+      "Sky Settings": {
+        "state": true,
+        "Overworld Sky": true,
+        "Overworld Mode": "Client Color",
+        "Overworld Color": -7876885,
+        "Nether Sky": false,
+        "Nether Mode": "Client Color",
+        "Nether Color": -13434880,
+        "End Sky": false,
+        "End Mode": "Client Color",
+        "End Color": -15073229
+      },
+      "Cloud Settings": {
+        "state": false,
+        "Custom Clouds": false,
+        "Cloud Mode": "Client Color",
+        "Cloud Color": -1
+      },
+      "Transition Settings": {
+        "state": false,
+        "Smooth Transition": true,
+        "Transition Speed": 0.05
+      }
+    },
+    "blockhighlight": {
+      "bind": -1,
+      "state": false,
+      "Full Block": true,
+      "Use Shader": false,
+      "Draw Outline": true,
+      "Dashed Outline": false,
+      "Dash Density": 1.0,
+      "Animate Dash": true,
+      "Smooth Transition": false,
+      "Animation Speed": 8.0,
+      "Stretch Effect": true,
+      "Shader Type": "FBM",
+      "Shader Speed": 1.0,
+      "Shader Scale": 1.0
+    },
+    "waveeffect": {
+      "bind": -1,
+      "state": false,
+      "On GUI Open": true,
+      "On Jump": false,
+      "On Hit": false,
+      "Wave Radius": 30.0,
+      "Wave Speed": 1.0,
+      "Up Distance": 0.0,
+      "Down Distance": 10.0,
+      "Fill Mode": "1 Face",
+      "Use Shader": false,
+      "Draw Outline": true,
+      "Shader Type": "FBM",
+      "Shader Speed": 1.0,
+      "Shader Scale": 1.0
+    },
+    "item physics": {
+      "bind": -1,
+      "state": false,
+      "Visual Settings": {
+        "state": true,
+        "Mode": "Normal",
+        "Bottle Flip": false
+      }
+    },
+    "crystalcolor": {
+      "bind": -1,
+      "state": false,
+      "Crystal Color": -65281
+    },
+    "bad trip": {
+      "bind": -1,
+      "state": false,
+      "Mode": "On Attack",
+      "Effect Intensity": 0.8,
+      "Effect Duration": 60.0,
+      "Animation Speed": 1.0,
+      "Only Players": true
+    },
+    "ambient particles": {
+      "bind": -1,
+      "state": false,
+      "Ambient Settings": {
+        "state": true,
+        "Advanced Settings": true,
+        "Remove Out of View": false,
+        "Remove Delay": 0.5,
+        "Style": "PARTICLE",
+        "Texture Types": "Dollar,Snowflake,Heart,Star,Cross,Lightning,Point,Rhombus,Triangle,Crown",
+        "Spawn Mode": "Player",
+        "Spawn Distance": 50.0,
+        "Spawn Height Min": -5.36,
+        "Spawn Height Max": 33.2,
+        "Direction": "STATIC",
+        "Speed": 0.88,
+        "Particle Scale": 120.0,
+        "Particle Count": 150.0,
+        "Particle Lifetime": 5.0,
+        "Cube Count": 150.0,
+        "Cube Scale": 30.0,
+        "Cube Glow Alpha": 50.0,
+        "Cube Diagonals": true,
+        "Cube Fill": false,
+        "Cube Fill Alpha": 10.0,
+        "FireFly Scale": 100.0,
+        "FireFly Length": 20.0,
+        "FireFly Count": 30.0
+      }
+    },
+    "hit particles": {
+      "bind": -1,
+      "state": false,
+      "Hit Settings": {
+        "state": true,
+        "Count": 20.0,
+        "Speed": 10.0,
+        "Render Time": 1.0,
+        "Scale": 10.0
+      },
+      "Advanced Settings": {
+        "state": false,
+        "Crit Only": false,
+        "Like Crit": false,
+        "Splash Spawn": true,
+        "Disappear": "ALPHA",
+        "Physic": "FALL"
+      },
+      "Texture Settings": {
+        "state": true,
+        "Texture Types": "Star"
+      },
+      "Distance Hit": false
+    },
+    "track particle": {
+      "bind": -1,
+      "state": false,
+      "Track Settings": {
+        "state": true,
+        "Projectile Types": "Pearl",
+        "Spawn Rate": 3.0,
+        "Render Time": 2.0,
+        "Scale": 8.0
+      },
+      "Advanced Settings": {
+        "state": false,
+        "Disappear": "FADE_OUT",
+        "Trail Mode": "STATIC"
+      },
+      "Texture Settings": {
+        "state": true,
+        "Texture Types": "Star"
+      }
+    },
+    "jump particles": {
+      "bind": -1,
+      "state": false,
+      "Jump Settings": {
+        "state": true,
+        "Count": 20.0,
+        "Speed": 3.0,
+        "Live Time": 3.0,
+        "Scale": 6.0
+      },
+      "Advanced Settings": {
+        "state": false,
+        "Physic": "BOUNCE",
+        "Disappear": "ALPHA"
+      },
+      "Texture Settings": {
+        "state": true,
+        "Texture Types": "Star"
+      }
+    },
+    "totem particle": {
+      "bind": -1,
+      "state": false,
+      "Totem Settings": {
+        "state": true,
+        "Particles Count": 25.0,
+        "Particles Speed": 10.0,
+        "Particles Scale": 5.0,
+        "Render Time": 1.0
+      },
+      "Advanced Settings": {
+        "state": false,
+        "Physic": "FLY",
+        "Disappear": "ALPHA",
+        "Default Colors": true
+      },
+      "Texture Settings": {
+        "state": true,
+        "Texture Types": "Star"
+      }
+    },
+    "kill particle": {
+      "bind": -1,
+      "state": false,
+      "Kill Settings": {
+        "state": true,
+        "Height": 10.0,
+        "Density": 50.0,
+        "Scale": 15.0,
+        "Live Time": 3.0
+      },
+      "Advanced Settings": {
+        "state": false,
+        "Preset": "Lightning",
+        "Zigzag Width": 0.1,
+        "Branches": 3.0,
+        "Physic": "None",
+        "Disappear": "ALPHA"
+      }
+    },
+    "particle trail": {
+      "bind": -1,
+      "state": false,
+      "Mode": "Particle",
+      "Only Friends": false,
+      "Particle Settings": {
+        "state": true,
+        "Textures": "Star",
+        "Count": 5.0,
+        "Lifetime": 2.0,
+        "Size": 1.0,
+        "Spread Strength": 5.0,
+        "Gravity Strength": 5.0
+      },
+      "Advanced Settings": {
+        "state": false,
+        "First Person": false,
+        "Physics": "Default"
+      },
+      "Kagune Settings": {
+        "state": true,
+        "Size": 0.15,
+        "Length": 1.0,
+        "Textures": "Firefly"
+      },
+      "Trails Settings": {
+        "state": true,
+        "Size": 1.0,
+        "Length": 0.3,
+        "Lifetime": 2.0,
+        "Amount": 0.7,
+        "Textures": "Star,Heart,Snowflake"
+      }
+    },
+    "damage particle": {
+      "bind": -1,
+      "state": false,
+      "Damage Settings": {
+        "state": true,
+        "Mode": "Damage",
+        "Count": 3.0,
+        "Render Time": 2.0,
+        "Scale": 1.0,
+        "Speed": 1.0,
+        "Spawn Position": "Head",
+        "Color Mode": "Custom Color",
+        "Custom Color": -65536,
+        "Custom Text": ""
+      },
+      "Advanced Settings": {
+        "state": false,
+        "Crit Only": false,
+        "Vanilla Font": true,
+        "Disappear": "ALPHA",
+        "Glow Alpha": 0.12
+      }
+    },
+    "block particle": {
+      "bind": -1,
+      "state": false,
+      "Particle Settings": {
+        "state": true,
+        "Count": 10.0,
+        "Speed": 8.0,
+        "Render Time": 1.5,
+        "Scale": 8.0
+      },
+      "Advanced Settings": {
+        "state": false,
+        "Disappear": "ALPHA",
+        "Physic": "FLY"
+      },
+      "Texture Settings": {
+        "state": true,
+        "Texture Types": "Star"
+      }
+    },
+    "cursor particle": {
+      "bind": -1,
+      "state": false,
+      "Style": "Particles",
+      "Lifetime": 1.0,
+      "Fade Out": true,
+      "Particle Settings": {
+        "state": true,
+        "Textures": "Star",
+        "Count": 3.0,
+        "Size": 8.0,
+        "Spread": 5.0
+      }
+    }
+  },
+  "draggables": {
+    "potions": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "key binds": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "userhud": {
+      "posX": 149,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 149.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "dynamic island": {
+      "posX": 291,
+      "posY": -16,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 0.0,
+      "windowHeight": 0.0
+    },
+    "inventory": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "cool downs": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "hotbar": {
+      "posX": 250,
+      "posY": 357,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 0.0,
+      "windowHeight": 0.0
+    },
+    "coordinates info": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "tps info": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "friend list": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "score board": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "armor": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "boss bars": {
+      "posX": 341,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 0.0,
+      "windowHeight": 0.0
+    },
+    "target hud": {
+      "posX": 274,
+      "posY": 303,
+      "align": "BOTTOM_CENTER",
+      "offsetX": -17.5,
+      "offsetY": -48.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "kill feed": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    },
+    "draggable.pvpconsumables.title": {
+      "posX": 0,
+      "posY": 0,
+      "align": "TOP_LEFT",
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "windowWidth": 683.0,
+      "windowHeight": 384.0
+    }
+  },
+  "themeSettings": {
+    "Client Color": -14681369,
+    "Main GUI": -1275068416,
+    "Sub GUI": 1644167168,
+    "Text Color": -1,
+    "Separator Color": -1660944384,
+    "Corner Radius": 25.0,
+    "HUD Corner Radius": 15.0,
+    "Enable Blur": true,
+    "Blur Size": 5.0,
+    "Blur Quality": 1.0,
+    "Glow": false,
+    "Glow Intensity": 0.3,
+    "Glow Color": -16777216,
+    "Enable Gradient": false,
+    "Animation Speed": 1.0,
+    "Color Count": "4",
+    "Color 1": -13277185,
+    "Color 2": -16711823,
+    "Color 3": -55202,
+    "Color 4": -13261,
+    "Color Icons": true,
+    "Color Text": false,
+    "Show Small Text": true,
+    "HUD Scale": 1.0
+  },
+  "theme": {
+    "selectedTheme": "Default"
+  }
+}

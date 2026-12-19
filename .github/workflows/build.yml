@@ -189,15 +189,18 @@ jobs:
           tag_name: fxk-latest
           name: FXK Launcher — latest APK
           body: |
-            ## FXK Launcher for Realme C35
+            ## FXK Launcher — PC-сборка FXK Visuals на Android
 
-            Download **FXK-Launcher-release.apk** below and open it on your phone.
+            Скачай **FXK-Launcher-release.apk** ниже и установи на телефон.
 
             - Package: `com.fxk.launcher`
             - Architecture: arm64-v8a
-            - Default preset: Realme C35 (Max FPS), 65% resolution, 1536 MB RAM, G1GC
-            - Bundled runtimes: JRE 8, JRE 17, JRE 21 (arm64)
-            - Mods on demand: Sodium/Embeddium, Lithium/Radium, FerriteCore, EntityCulling, ImmediatelyFast
+            - Только горизонтальный режим, PC-интерфейс FXK Visuals
+            - Одна сборка: `1.21.4 Minecraft | FXK Visuals Fabric` (Fabric Loader 0.20.1, Java 21)
+            - Все 34 мода из PC-лаунчера уже внутри APK вместе с конфигами, ресурспаками, шейдерами и настройками
+            - cwb (Cubes Without Borders) отключён на Android и лежит в `mods-disabled` (оконные хуки GLFW/JNA не работают на телефоне)
+            - По умолчанию: 6 ГБ ОЗУ, 100% разрешения, офлайн-ник `dmead`, G1GC, авто-рендер (LTW/ANGLE или GL4ES)
+            - Иконка приложения из PC-лаунчера
 
             Build: `${{ github.run_number }}` from `${{ github.sha }}`
           files: |

@@ -155,30 +155,25 @@ public class LauncherPreferences {
 
         if (deviceRam < 2560) return 1024;
         if (deviceRam < 3200) return 1280;
-        // 3-4 GB devices (including Realme C35 4/64): safe 1536 MB default
-        if (deviceRam < 4600) return FxkOptimization.REALME_C35_RAM_MB;
-        if (deviceRam < 6144) return 1792;
-        return 2048; //Default RAM allocation for 64 bits devices with 6+ GB
+        if (deviceRam < 6144) return 2048;
+        // PC FXK Visuals launcher default: 6 GB allocated to Minecraft.
+        return FxkContent.DEFAULT_RAM_MB;
     }
 
     /// Find a correct resolution for the device
     ///
-    /// Some devices are shipped with a ridiculously high resolution, which can cause performance issues
-    /// This function will try to find a resolution that is good enough for the device.
-    /// FXK Launcher uses the Realme C35 "Max FPS" range (65%) for 900p+ screens.
+    /// FXK Visuals uses the PC launcher's 100% default; users can lower it in Settings if needed.
     private static int findBestResolution(Context context, boolean isDevicePowerful) {
-        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-        int minSide = Math.min(metrics.widthPixels, metrics.heightPixels);
         if (isDevicePowerful) {
+            DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+            int minSide = Math.min(metrics.widthPixels, metrics.heightPixels);
             int targetSide = 1080;
             if (minSide <= targetSide) return 100;
             float ratio = (100f * targetSide / minSide);
             int increment = context.getResources().getInteger(R.integer.resolution_seekbar_increment);
             return (int) (Math.ceil(ratio / increment) * increment);
         }
-        if (minSide >= 900) return FxkOptimization.REALME_C35_RESOLUTION_PERCENT;
-        if (minSide > 720) return 80;
-        return 100;
+        return FxkContent.DEFAULT_RESOLUTION_PERCENT;
     }
 
     /// Check if the device is considered powerful.

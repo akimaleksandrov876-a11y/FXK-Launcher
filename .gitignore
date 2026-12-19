@@ -10,5 +10,6 @@ app_pojavlauncher/.cxx/
 .vs/
 /curseforge_key.txt
 /app_pojavlauncher/libs/ltw-release.aar
+/app_pojavlauncher/src/main/assets/fxk/content/mods/FXKVisual-1.1.3.jar
 
 /fxk-release.jks

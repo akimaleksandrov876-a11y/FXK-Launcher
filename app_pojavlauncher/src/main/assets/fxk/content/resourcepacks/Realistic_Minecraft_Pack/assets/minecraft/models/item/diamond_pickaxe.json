@@ -1,0 +1,6 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "realistic_minecraft_pack:textures/items/diamond_pickaxe"
+  }
+}
