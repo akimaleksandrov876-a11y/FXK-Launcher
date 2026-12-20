@@ -130,4 +130,47 @@
     <string name="fxk_pref_language_desc">Interface language, like in the PC launcher</string>
     <string name="fxk_pref_dev_tg_title">Developer Telegram</string>
     <string name="fxk_pref_dev_tg_summary">t.me/MyLoveWonhee</string>
+
+    <!-- Mod & content management -->
+    <string name="fxk_mod_kind_bundled">bundled mod</string>
+    <string name="fxk_mod_kind_user">user mod</string>
+    <string name="fxk_mod_kind_visual">FXKVisual (downloaded on launch)</string>
+    <string name="fxk_mod_state_enabled">enabled</string>
+    <string name="fxk_mod_state_disabled">disabled</string>
+    <string name="fxk_mod_dialog_info" formatted="false">%1$s\nSize: %2$s\nType: %3$s\nStatus: %4$s</string>
+    <string name="fxk_mod_delete">Delete</string>
+    <string name="fxk_mod_delete_title">Delete mod</string>
+    <string name="fxk_mod_delete_confirm">Delete %1$s? The file will be removed from the game folder.</string>
+    <string name="fxk_mod_deleted_toast">%1$s deleted</string>
+    <string name="fxk_mod_disable">Disable</string>
+    <string name="fxk_mod_enable">Enable</string>
+    <string name="fxk_mod_enabled_toast">%1$s enabled</string>
+    <string name="fxk_mod_disabled_toast">%1$s disabled</string>
+    <string name="fxk_mod_action_error">Could not change the mod. Check the game folder.</string>
+    <string name="fxk_content_delete_title">Delete</string>
+    <string name="fxk_content_delete_confirm">Delete %1$s from the game folder?</string>
+    <string name="fxk_content_deleted_toast">%1$s deleted</string>
+
+    <!-- Diagnostics & updates -->
+    <string name="fxk_crash_log_show">Last crash log — view / send</string>
+    <string name="fxk_crash_log_title">FXK Launcher crash log</string>
+    <string name="fxk_crash_log_none">No crash log found</string>
+    <string name="fxk_crash_log_share">Send</string>
+    <string name="fxk_crash_log_share_error">No app available to share the log</string>
+    <string name="fxk_crash_log_copy">Copy</string>
+    <string name="fxk_crash_log_copied">Crash log copied</string>
+    <string name="fxk_crash_log_delete">Delete</string>
+    <string name="fxk_crash_log_deleted">Crash log deleted</string>
+    <string name="fxk_check_updates">Check launcher updates</string>
+    <string name="fxk_update_checking">Checking for updates…</string>
+    <string name="fxk_update_title">Launcher update</string>
+    <string name="fxk_update_error">Could not check for updates: %1$s</string>
+    <string name="fxk_update_available_title">Update available</string>
+    <string name="fxk_update_available">Installed build: %1$d. Latest release: build %2$d.\nDownload the new APK and install it over the current version?</string>
+    <string name="fxk_update_download">Download APK</string>
+    <string name="fxk_update_later">Later</string>
+    <string name="fxk_update_latest_title">No updates</string>
+    <string name="fxk_update_latest">You have the latest build (%1$d).</string>
+    <string name="fxk_update_release_build">Latest release: build %1$d.\nInstalled version: %2$s.</string>
+    <string name="fxk_update_release_unknown">Latest release is available on GitHub.\nInstalled version: %1$s.</string>
 </resources>

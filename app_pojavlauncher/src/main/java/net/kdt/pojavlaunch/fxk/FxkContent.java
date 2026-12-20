@@ -527,65 +527,122 @@ public final class FxkContent {
 
     private static void downloadVisualFrom(String urlString, File target, Context context) throws Exception {
         File temp = new File(target.getParentFile(), target.getName() + ".part");
-        if (temp.exists()) temp.delete();
+        long existing = temp.isFile() ? temp.length() : 0;
+        if (existing > FXKVISUAL_SIZE) {
+            temp.delete();
+            existing = 0;
+        }
         HttpURLConnection connection = (HttpURLConnection) new URL(urlString).openConnection();
-        long total = FXKVISUAL_SIZE;
         try {
             connection.setRequestMethod("GET");
             connection.setRequestProperty("User-Agent", USER_AGENT);
             connection.setRequestProperty("Accept", "*/*");
+            connection.setRequestProperty("Accept-Encoding", "identity");
             connection.setConnectTimeout(20000);
             connection.setReadTimeout(30000);
             connection.setInstanceFollowRedirects(true);
+            if (existing > 0) {
+                connection.setRequestProperty("Range", "bytes=" + existing + "-");
+            }
             int code = connection.getResponseCode();
-            if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code);
+            boolean append;
+            long baseOffset;
+            if (code == HttpURLConnection.HTTP_PARTIAL && existing > 0) {
+                // Server supports resume: append the remaining bytes to the existing .part file.
+                append = true;
+                baseOffset = existing;
+            } else if (code == HttpURLConnection.HTTP_OK) {
+                // Server ignored Range (or this is a fresh download): start from zero.
+                append = false;
+                baseOffset = 0;
+            } else if (code == 416 && existing > 0) {
+                // Range not satisfiable: the .part file is already full (or stale). Verify it.
+                verifyAndCommitFxkViusal(temp, target, existing);
+                return;
+            } else {
+                throw new IOException("HTTP " + code);
+            }
             long contentLength = connection.getContentLength();
-            if (contentLength > 0) total = contentLength;
-            long downloaded = 0;
+            long total = contentLength > 0 ? baseOffset + contentLength : FXKVISUAL_SIZE;
+            if (total <= 0) total = FXKVISUAL_SIZE;
+            long downloaded = baseOffset;
             int lastPercent = -1;
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            if (baseOffset > 0) {
+                lastPercent = (int) Math.min(99, (baseOffset * 100L) / total);
+                dispatchDownloadProgress(lastPercent, baseOffset, total);
+            }
             try (InputStream input = connection.getInputStream();
-                 OutputStream output = new FileOutputStream(temp)) {
+                 OutputStream output = new FileOutputStream(temp, append)) {
                 byte[] buffer = new byte[64 * 1024];
                 int read;
                 while ((read = input.read(buffer)) != -1) {
                     output.write(buffer, 0, read);
-                    digest.update(buffer, 0, read);
                     downloaded += read;
-                    int percent = total > 0 ? (int) Math.min(100, (downloaded * 100L) / total) : 0;
+                    if (downloaded > FXKVISUAL_SIZE) {
+                        throw new IOException("FXKVisual is larger than expected");
+                    }
+                    int percent = (int) Math.min(100, (downloaded * 100L) / total);
                     if (percent != lastPercent) {
                         lastPercent = percent;
                         dispatchDownloadProgress(percent, downloaded, total);
                     }
                 }
+                output.flush();
             }
-            if (downloaded != FXKVISUAL_SIZE) {
-                throw new IOException("Unexpected FXKVisual size: " + downloaded + " (expected " + FXKVISUAL_SIZE + ")");
+            if (downloaded < FXKVISUAL_SIZE) {
+                // Keep the .part file so the next attempt resumes instead of starting over.
+                throw new IOException("Загрузка прервана на " + downloaded + " из " + FXKVISUAL_SIZE
+                        + " байт — при следующей попытке докачается с этого места");
             }
-            byte[] hash = digest.digest();
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) hex.append(String.format(Locale.ROOT, "%02x", b & 0xff));
-            String actualHash = hex.toString();
-            if (Tools.isValidString(FXKVISUAL_SHA256) && !FXKVISUAL_SHA256.equalsIgnoreCase(actualHash)) {
-                throw new IOException("FXKVisual checksum mismatch");
-            }
-            if (target.exists()) target.delete();
-            if (!temp.renameTo(target)) {
-                try (InputStream in = new FileInputStream(temp);
-                     OutputStream out = new FileOutputStream(target)) {
-                    byte[] buffer = new byte[64 * 1024];
-                    int read;
-                    while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
-                }
-                temp.delete();
-            }
-            if (!(target.isFile() && target.length() == FXKVISUAL_SIZE)) {
-                throw new IOException("FXKVisual was not saved correctly");
-            }
-            dispatchDownloadProgress(100, FXKVISUAL_SIZE, FXKVISUAL_SIZE);
+            verifyAndCommitFxkViusal(temp, target, downloaded);
         } finally {
             connection.disconnect();
-            if (temp.exists()) temp.delete();
+        }
+    }
+
+    private static void verifyAndCommitFxkViusal(File temp, File target, long size) throws Exception {
+        if (size != FXKVISUAL_SIZE) {
+            if (size > FXKVISUAL_SIZE) temp.delete();
+            throw new IOException("Unexpected FXKVisual size: " + size + " (expected " + FXKVISUAL_SIZE + ")");
+        }
+        String actualHash = sha256OfFile(temp);
+        if (Tools.isValidString(FXKVISUAL_SHA256) && !FXKVISUAL_SHA256.equalsIgnoreCase(actualHash)) {
+            temp.delete();
+            throw new IOException("FXKVisual checksum mismatch");
+        }
+        if (target.exists()) target.delete();
+        if (!temp.renameTo(target)) {
+            try (InputStream in = new FileInputStream(temp);
+                 OutputStream out = new FileOutputStream(target)) {
+                byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+            }
+            temp.delete();
+        }
+        if (!(target.isFile() && target.length() == FXKVISUAL_SIZE)) {
+            throw new IOException("FXKVisual was not saved correctly");
+        }
+        dispatchDownloadProgress(100, FXKVISUAL_SIZE, FXKVISUAL_SIZE);
+    }
+
+    private static String sha256OfFile(File file) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(file)) {
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) digest.update(buffer, 0, read);
+        }
+        byte[] hash = digest.digest();
+        StringBuilder hex = new StringBuilder();
+        for (byte b : hash) hex.append(String.format(Locale.ROOT, "%02x", b & 0xff));
+        return hex.toString();
+    }
+
+    public static void removeListener(Listener listener) {
+        if (listener == null) return;
+        synchronized (sListeners) {
+            sListeners.remove(listener);
         }
     }
 
@@ -758,7 +815,10 @@ public final class FxkContent {
             String name = file.getName();
             String lower = name.toLowerCase(Locale.ROOT);
             if (lower.endsWith(".part")) {
-                file.delete();
+                // Keep an in-progress FXKVisual download so it can resume after an update.
+                if (!lower.equals((FXKVISUAL_NAME + ".part").toLowerCase(Locale.ROOT))) {
+                    file.delete();
+                }
                 continue;
             }
             String jarName = name.endsWith(".disabled")
@@ -933,6 +993,113 @@ public final class FxkContent {
     // ---------------------------------------------------------------------------------------------
     // UI helpers
     // ---------------------------------------------------------------------------------------------
+
+    // ---------------------------------------------------------------------------------------------
+    // Mod & content management
+    // ---------------------------------------------------------------------------------------------
+
+    public static boolean isBundledMod(String jarName) {
+        if (jarName == null) return false;
+        for (String name : BUNDLED_OTHER_MODS) {
+            if (name.equals(jarName)) return true;
+        }
+        return false;
+    }
+
+    public static boolean isFxkVisualMod(String jarName) {
+        return FXKVISUAL_NAME.equals(jarName);
+    }
+
+    /** Moves a mod between mods/ and mods-disabled/ (enable or disable). */
+    public static boolean setModEnabled(String jarName, boolean enabled) {
+        if (!Tools.isValidString(jarName) || jarName.contains("/") || jarName.contains("\\")) return false;
+        File gameDir = getGameDir();
+        File modsDir = new File(gameDir, "mods");
+        File disabledDir = new File(gameDir, DISABLED_DIR);
+        File enabledFile = new File(modsDir, jarName);
+        File disabledFile = new File(disabledDir, jarName + ".disabled");
+        try {
+            if (enabled) {
+                if (enabledFile.isFile()) return true;
+                if (!disabledFile.isFile()) return false;
+                if (!modsDir.exists() && !modsDir.mkdirs()) return false;
+                if (disabledFile.renameTo(enabledFile)) return true;
+                copyFile(disabledFile, enabledFile);
+                disabledFile.delete();
+                return enabledFile.isFile();
+            } else {
+                if (disabledFile.isFile()) return true;
+                if (!enabledFile.isFile()) return false;
+                if (!disabledDir.exists() && !disabledDir.mkdirs()) return false;
+                if (enabledFile.renameTo(disabledFile)) return true;
+                copyFile(enabledFile, disabledFile);
+                enabledFile.delete();
+                return disabledFile.isFile();
+            }
+        } catch (Throwable throwable) {
+            Log.e(TAG, "Failed to change mod state: " + jarName, throwable);
+            return false;
+        }
+    }
+
+    /** Deletes a mod jar from both mods/ and mods-disabled/. */
+    public static boolean deleteMod(String jarName) {
+        if (!Tools.isValidString(jarName) || jarName.contains("/") || jarName.contains("\\")) return false;
+        File gameDir = getGameDir();
+        File enabledFile = new File(new File(gameDir, "mods"), jarName);
+        File disabledFile = new File(new File(gameDir, DISABLED_DIR), jarName + ".disabled");
+        boolean ok = true;
+        try {
+            if (enabledFile.isFile() && !enabledFile.delete()) ok = false;
+            if (disabledFile.isFile() && !disabledFile.delete()) ok = false;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "Failed to delete mod: " + jarName, throwable);
+            return false;
+        }
+        return ok && !enabledFile.exists() && !disabledFile.exists();
+    }
+
+    /** Deletes a resource pack, shader pack or modpack entry by name (direct child only). */
+    public static boolean deleteContentEntry(String folder, String name) {
+        if (!"resourcepacks".equals(folder) && !"shaderpacks".equals(folder) && !"modpacks".equals(folder)) {
+            return false;
+        }
+        if (!Tools.isValidString(name) || name.contains("/") || name.contains("\\")
+                || name.startsWith(".") || name.contains("..")) {
+            return false;
+        }
+        try {
+            File parent = new File(getGameDir(), folder);
+            File target = new File(parent, name);
+            String parentPath = parent.getCanonicalPath();
+            String targetPath = target.getCanonicalPath();
+            if (!targetPath.startsWith(parentPath + File.separator)) return false;
+            return deleteRecursively(target);
+        } catch (Throwable throwable) {
+            Log.e(TAG, "Failed to delete " + folder + "/" + name, throwable);
+            return false;
+        }
+    }
+
+    private static boolean deleteRecursively(File file) {
+        if (file == null || !file.exists()) return true;
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (File child : children) deleteRecursively(child);
+            }
+        }
+        return file.delete();
+    }
+
+    private static void copyFile(File source, File dest) throws IOException {
+        try (InputStream in = new FileInputStream(source);
+             OutputStream out = new FileOutputStream(dest)) {
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+        }
+    }
 
     public static List<ModEntry> getModEntries() {
         List<ModEntry> entries = new ArrayList<>();

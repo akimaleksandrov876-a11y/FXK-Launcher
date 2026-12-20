@@ -1,6 +1,8 @@
 package net.kdt.pojavlaunch.fragments;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -35,11 +37,13 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.fxk.FxkContent;
+import net.kdt.pojavlaunch.fxk.FxkDiagnostics;
 import net.kdt.pojavlaunch.fxk.FxkLocaleManager;
 import net.kdt.pojavlaunch.fxk.FxkModInstaller;
 import net.kdt.pojavlaunch.fxk.FxkOptimization;
 import net.kdt.pojavlaunch.fxk.FxkSkins;
 import net.kdt.pojavlaunch.fxk.FxkThemeManager;
+import net.kdt.pojavlaunch.fxk.FxkUpdateChecker;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.value.MinecraftAccount;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
@@ -218,6 +222,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        FxkContent.removeListener(this);
         mRootView = null;
         mGreeting = null;
         mFooterStats = null;
@@ -524,7 +529,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                         ? R.string.fxk_section_resources_catalog_subtitle
                         : R.string.fxk_section_resources_subtitle);
                 if (mCatalogMode) populateModrinth(FxkModInstaller.ContentKind.RESOURCEPACK);
-                else populateNames(FxkContent.listResourcePacks());
+                else populateNames(FxkContent.listResourcePacks(), "resourcepacks");
                 break;
             case SECTION_SHADERS:
                 mSectionTitle.setText(R.string.fxk_section_shaders_title);
@@ -532,7 +537,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                         ? R.string.fxk_section_shaders_catalog_subtitle
                         : R.string.fxk_section_shaders_subtitle);
                 if (mCatalogMode) populateModrinth(FxkModInstaller.ContentKind.SHADER);
-                else populateNames(FxkContent.listShaderPacks());
+                else populateNames(FxkContent.listShaderPacks(), "shaderpacks");
                 break;
             case SECTION_BUILDS:
                 mSectionTitle.setText(R.string.fxk_section_builds_title);
@@ -556,11 +561,18 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
     }
 
     private void populateBuilds() {
+        addActionRow(R.string.fxk_check_updates, v -> checkLauncherUpdates());
+        if (FxkDiagnostics.getLatestCrashFile(requireContext()) != null) {
+            addActionRow(R.string.fxk_crash_log_show, v -> showCrashLog());
+        }
         addRow(getString(R.string.fxk_builds_details), true);
         List<String> modpacks = FxkContent.listModpacks();
         if (!modpacks.isEmpty()) {
             addRow(getString(R.string.fxk_builds_downloaded, modpacks.size()), false);
-            for (String name : modpacks) addRow(name, false);
+            for (String name : modpacks) {
+                TextView row = addRow(name, false);
+                makeDeletableRow(row, "modpacks", name);
+            }
         }
     }
 
@@ -573,21 +585,213 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         if (!FxkContent.isFxkVisualInstalled()) {
             addRow(getString(R.string.fxk_mod_fxkvisual_missing), true);
         }
+        Context context = requireContext();
         for (FxkContent.ModEntry entry : entries) {
             String text = entry.displayName;
             if (!entry.enabled) {
                 text += "  ·  " + getString(R.string.fxk_mod_disabled);
             }
-            addRow(text, false, entry.enabled);
+            TextView row = addRow(text, false, entry.enabled);
+            row.setBackground(FxkThemeManager.createRowBackground(context, true, false));
+            row.setClickable(true);
+            row.setFocusable(true);
+            row.setOnClickListener(v -> showModDialog(entry));
         }
     }
 
-    private void populateNames(List<String> names) {
+    private void showModDialog(FxkContent.ModEntry entry) {
+        if (!isAdded()) return;
+        Context context = requireContext();
+        File gameDir = FxkContent.getGameDir();
+        File enabledFile = new File(new File(gameDir, "mods"), entry.fileName);
+        File disabledFile = new File(new File(gameDir, "mods-disabled"), entry.fileName + ".disabled");
+        File current = enabledFile.isFile() ? enabledFile : disabledFile;
+        long size = current.isFile() ? current.length() : 0;
+        boolean bundled = FxkContent.isBundledMod(entry.fileName);
+        boolean visual = FxkContent.isFxkVisualMod(entry.fileName);
+        String kind = visual ? getString(R.string.fxk_mod_kind_visual)
+                : bundled ? getString(R.string.fxk_mod_kind_bundled)
+                : getString(R.string.fxk_mod_kind_user);
+        String message = getString(R.string.fxk_mod_dialog_info,
+                entry.fileName, FxkContent.formatMegabytes(size), kind,
+                getString(entry.enabled ? R.string.fxk_mod_state_enabled : R.string.fxk_mod_state_disabled));
+        AlertDialog.Builder builder = new AlertDialog.Builder(context)
+                .setTitle(entry.displayName)
+                .setMessage(message)
+                .setNegativeButton(android.R.string.cancel, null);
+        if (visual) {
+            builder.setPositiveButton(R.string.fxk_mod_delete, (d, w) -> confirmDeleteMod(entry));
+        } else if (bundled) {
+            builder.setPositiveButton(entry.enabled ? R.string.fxk_mod_disable : R.string.fxk_mod_enable,
+                    (d, w) -> toggleMod(entry));
+        } else {
+            builder.setPositiveButton(R.string.fxk_mod_delete, (d, w) -> confirmDeleteMod(entry));
+            builder.setNeutralButton(entry.enabled ? R.string.fxk_mod_disable : R.string.fxk_mod_enable,
+                    (d, w) -> toggleMod(entry));
+        }
+        builder.show();
+    }
+
+    private void toggleMod(FxkContent.ModEntry entry) {
+        if (!isAdded()) return;
+        boolean target = !entry.enabled;
+        boolean ok = FxkContent.setModEnabled(entry.fileName, target);
+        Toast.makeText(requireContext(),
+                ok ? getString(target ? R.string.fxk_mod_enabled_toast : R.string.fxk_mod_disabled_toast, entry.displayName)
+                        : getString(R.string.fxk_mod_action_error),
+                ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+        if (ok) {
+            if (mCurrentSection == SECTION_MODS) populateSection(SECTION_MODS);
+            refreshFooter();
+        }
+    }
+
+    private void confirmDeleteMod(FxkContent.ModEntry entry) {
+        if (!isAdded()) return;
+        Context context = requireContext();
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.fxk_mod_delete_title)
+                .setMessage(getString(R.string.fxk_mod_delete_confirm, entry.displayName))
+                .setPositiveButton(R.string.fxk_mod_delete, (d, w) -> {
+                    boolean ok = FxkContent.deleteMod(entry.fileName);
+                    Toast.makeText(context,
+                            ok ? getString(R.string.fxk_mod_deleted_toast, entry.displayName)
+                                    : getString(R.string.fxk_mod_action_error),
+                            ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+                    if (!isAdded()) return;
+                    if (mCurrentSection == SECTION_MODS) populateSection(SECTION_MODS);
+                    applyContentState(FxkContent.isReady(), FxkContent.getStatus(),
+                            FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void populateNames(List<String> names, String folder) {
         if (names.isEmpty()) {
             addRow(getString(R.string.fxk_section_empty), false);
             return;
         }
-        for (String name : names) addRow(name, false);
+        for (String name : names) {
+            TextView row = addRow(name, false);
+            makeDeletableRow(row, folder, name);
+        }
+    }
+
+    private void makeDeletableRow(TextView row, String folder, String name) {
+        if (row == null || folder == null) return;
+        Context context = requireContext();
+        row.setBackground(FxkThemeManager.createRowBackground(context, true, false));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> confirmDeleteContent(folder, name));
+    }
+
+    private void confirmDeleteContent(String folder, String name) {
+        if (!isAdded()) return;
+        Context context = requireContext();
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.fxk_content_delete_title)
+                .setMessage(getString(R.string.fxk_content_delete_confirm, name))
+                .setPositiveButton(R.string.fxk_mod_delete, (d, w) -> {
+                    boolean ok = FxkContent.deleteContentEntry(folder, name);
+                    Toast.makeText(context,
+                            ok ? getString(R.string.fxk_content_deleted_toast, name)
+                                    : getString(R.string.fxk_mod_action_error),
+                            ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+                    if (!isAdded()) return;
+                    if (mCurrentSection != SECTION_HOME) populateSection(mCurrentSection);
+                    refreshFooter();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showCrashLog() {
+        if (!isAdded()) return;
+        Context context = requireContext();
+        File crash = FxkDiagnostics.getLatestCrashFile(context);
+        if (crash == null) {
+            Toast.makeText(context, R.string.fxk_crash_log_none, Toast.LENGTH_SHORT).show();
+            if (mCurrentSection == SECTION_BUILDS) populateSection(SECTION_BUILDS);
+            return;
+        }
+        String preview = FxkDiagnostics.readCrashLog(crash, 6000);
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.fxk_crash_log_title)
+                .setMessage(preview)
+                .setPositiveButton(R.string.fxk_crash_log_share, (d, w) -> {
+                    String full = FxkDiagnostics.readCrashLog(crash, 200 * 1024);
+                    if (!FxkDiagnostics.shareText(context, context.getString(R.string.fxk_crash_log_title), full)) {
+                        Toast.makeText(context, R.string.fxk_crash_log_share_error, Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNeutralButton(R.string.fxk_crash_log_copy, (d, w) -> {
+                    String full = FxkDiagnostics.readCrashLog(crash, 200 * 1024);
+                    copyToClipboard(context, context.getString(R.string.fxk_crash_log_title), full);
+                    Toast.makeText(context, R.string.fxk_crash_log_copied, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.fxk_crash_log_delete, (d, w) -> {
+                    boolean deleted = crash.delete();
+                    Toast.makeText(context,
+                            deleted ? R.string.fxk_crash_log_deleted : R.string.fxk_mod_action_error,
+                            Toast.LENGTH_SHORT).show();
+                    if (isAdded() && mCurrentSection == SECTION_BUILDS) populateSection(SECTION_BUILDS);
+                })
+                .show();
+    }
+
+    private void checkLauncherUpdates() {
+        if (!isAdded()) return;
+        Context context = requireContext();
+        Toast.makeText(context, R.string.fxk_update_checking, Toast.LENGTH_SHORT).show();
+        FxkUpdateChecker.checkAsync((result, error) -> {
+            if (!isAdded()) return;
+            Context ctx = requireContext();
+            if (error != null || result == null) {
+                new AlertDialog.Builder(ctx)
+                        .setTitle(R.string.fxk_update_title)
+                        .setMessage(getString(R.string.fxk_update_error, String.valueOf(error)))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                return;
+            }
+            if (result.hasUpdate()) {
+                new AlertDialog.Builder(ctx)
+                        .setTitle(R.string.fxk_update_available_title)
+                        .setMessage(getString(R.string.fxk_update_available,
+                                result.currentBuild, result.latestBuild))
+                        .setPositiveButton(R.string.fxk_update_download,
+                                (d, w) -> FxkDiagnostics.openUrl(ctx, result.downloadUrl))
+                        .setNegativeButton(R.string.fxk_update_later, null)
+                        .show();
+            } else if (result.latestBuild > 0 && result.currentBuild > 0) {
+                new AlertDialog.Builder(ctx)
+                        .setTitle(R.string.fxk_update_latest_title)
+                        .setMessage(getString(R.string.fxk_update_latest, result.currentBuild))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            } else {
+                String message = result.latestBuild > 0
+                        ? getString(R.string.fxk_update_release_build, result.latestBuild, result.versionName)
+                        : getString(R.string.fxk_update_release_unknown, result.versionName);
+                new AlertDialog.Builder(ctx)
+                        .setTitle(R.string.fxk_update_title)
+                        .setMessage(message)
+                        .setPositiveButton(R.string.fxk_update_download,
+                                (d, w) -> FxkDiagnostics.openUrl(ctx, result.downloadUrl))
+                        .setNegativeButton(R.string.fxk_update_later, null)
+                        .show();
+            }
+        });
+    }
+
+    private void copyToClipboard(Context context, String label, String text) {
+        try {
+            ClipboardManager manager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (manager != null) manager.setPrimaryClip(ClipData.newPlainText(label, text));
+        } catch (Throwable ignored) {
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -929,12 +1133,12 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         addViewToSection(row, bottomMarginParams(6));
     }
 
-    private void addRow(String text, boolean multiline) {
-        addRow(text, multiline, true);
+    private TextView addRow(String text, boolean multiline) {
+        return addRow(text, multiline, true);
     }
 
-    private void addRow(String text, boolean multiline, boolean enabled) {
-        if (mSectionList == null) return;
+    private TextView addRow(String text, boolean multiline, boolean enabled) {
+        if (mSectionList == null) return null;
         Context context = requireContext();
         TextView row = new TextView(context);
         row.setText(text);
@@ -950,6 +1154,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
             row.setEllipsize(TextUtils.TruncateAt.END);
         }
         addViewToSection(row, bottomMarginParams(5));
+        return row;
     }
 
     private void addViewToSection(View view, LinearLayout.LayoutParams params) {
