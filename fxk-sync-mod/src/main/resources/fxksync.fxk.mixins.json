@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.fxk.sync.fxk.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "fxksync.refmap.json",
+  "plugin": "com.fxk.sync.FxkMixinPlugin",
+  "client": [
+    "CosmeticsFeatureRendererMixin",
+    "CosmeticsModuleMixin",
+    "PlayerAnimationModuleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

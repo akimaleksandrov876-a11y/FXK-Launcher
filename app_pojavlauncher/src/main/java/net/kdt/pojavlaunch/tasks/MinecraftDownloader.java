@@ -291,7 +291,20 @@ public class MinecraftDownloader {
         mTotalFileCount++;
         // Only attempt to check size if we still use the size counter and didn't switch to file counter.
         if(size <= 0 && !mUseFileCounter) {
-            size = DownloadMirror.getContentLengthMirrored(downloadClass, url);
+            if (targetFile.isFile() && targetFile.length() > 0) {
+                // Use the size of the already downloaded file: no network request is needed
+                // when the file is present (important for launching without internet).
+                size = targetFile.length();
+            } else if (!Tools.isNetworkAvailable()) {
+                size = -1;
+            } else {
+                try {
+                    size = DownloadMirror.getContentLengthMirrored(downloadClass, url);
+                } catch (IOException e) {
+                    Log.w("MinecraftDownloader", "Failed to determine size of " + targetFile.getName(), e);
+                    size = -1;
+                }
+            }
         }
         if(size < 0) {
             // If we were unable to get the content length ourselves, we automatically fall back
@@ -492,8 +505,17 @@ public class MinecraftDownloader {
 
         private void runCatching() throws Exception {
             if(mDownloadClass == DownloadMirror.DOWNLOAD_CLASS_LIBRARIES && !Tools.isValidString(mTargetSha1)) {
-                // If we're downloading a library, try to get sha1 since it might be available as a file
-                tryGetLibrarySha1();
+                if (!Tools.isNetworkAvailable()) {
+                    // Offline: the .sha1 sidecar cannot be fetched; trust an already
+                    // downloaded library instead of waiting for network timeouts.
+                    if (mTargetPath.isFile() && mTargetPath.length() > 0) {
+                        finishWithoutDownloading();
+                        return;
+                    }
+                } else {
+                    // If we're downloading a library, try to get sha1 since it might be available as a file
+                    tryGetLibrarySha1();
+                }
             }
             if(Tools.isValidString(mTargetSha1)) {
                 verifyFileSha1();

@@ -168,6 +168,8 @@ public class DownloadUtils {
      */
     public static long getContentLength(String url) throws IOException {
         HttpURLConnection urlConnection = (HttpURLConnection) new URL(url).openConnection();
+        urlConnection.setConnectTimeout(TIME_OUT);
+        urlConnection.setReadTimeout(TIME_OUT);
         urlConnection.setRequestMethod("HEAD");
         urlConnection.setDoInput(false);
         urlConnection.setDoOutput(false);

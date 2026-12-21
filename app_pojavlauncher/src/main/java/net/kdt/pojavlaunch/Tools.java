@@ -21,6 +21,10 @@ import android.content.res.Resources;
 import android.database.Cursor;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -1048,6 +1052,33 @@ public final class Tools {
         void updateProgress(int curr, int max);
     }
 
+
+    /** @return true if a network connection is currently available (best effort). */
+    public static boolean isNetworkAvailable(Context context) {
+        if (context == null) return true;
+        try {
+            ConnectivityManager connectivityManager = (ConnectivityManager) context.getApplicationContext()
+                    .getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager == null) return true;
+            if (SDK_INT >= 23) {
+                Network activeNetwork = connectivityManager.getActiveNetwork();
+                if (activeNetwork == null) return false;
+                NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
+                return capabilities != null
+                        && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+            NetworkInfo networkInfo = connectivityManager.getActiveNetworkInfo();
+            return networkInfo != null && networkInfo.isConnected();
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    public static boolean isNetworkAvailable() {
+        Context context = PojavApplication.sAppContext;
+        if (context == null) context = net.kdt.pojavlaunch.fxk.FxkContent.getAppContext();
+        return isNetworkAvailable(context);
+    }
 
     public static boolean compareSHA1(File f, String sourceSHA) {
         try {

@@ -19,10 +19,55 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.security.MessageDigest;
 
 public class AsyncAssetManager {
 
+    /** SHA-256 of the old v1 default.json that shipped in previous builds. */
+    private static final String OLD_DEFAULT_CTRL_SHA256 =
+            "256a3dc3af4da55f76ca27d15668180df0ebe63e3348a952373cb2d800d284a8";
+    /** SHA-256 of the current default.json asset. */
+    private static final String NEW_DEFAULT_CTRL_SHA256 =
+            "dd36817111353934707935003e7e84f246106d125905fed4ed56fd01a82795e3";
+
     private AsyncAssetManager(){}
+
+    /**
+     * Copies the built-in default control layout if missing and upgrades an unmodified copy
+     * of the old built-in layout to the new default without touching customized layouts.
+     */
+    private static void unpackDefaultControlLayout(Context ctx) throws IOException {
+        Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
+        File destination = new File(Tools.CTRLMAP_PATH, "default.json");
+        if (!destination.isFile()) return;
+        String currentHash = sha256Hex(destination);
+        if (OLD_DEFAULT_CTRL_SHA256.equalsIgnoreCase(currentHash)) {
+            Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, true);
+        } else if (NEW_DEFAULT_CTRL_SHA256.equalsIgnoreCase(currentHash)) {
+            return;
+        }
+    }
+
+    private static String sha256Hex(File file) {
+        try (InputStream in = new FileInputStream(file)) {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                digest.update(buffer, 0, read);
+            }
+            byte[] hash = digest.digest();
+            StringBuilder sb = new StringBuilder(hash.length * 2);
+            for (byte b : hash) {
+                sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+                sb.append(Character.forDigit(b & 0xF, 16));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            Log.w("AsyncAssetManager", "Failed to hash " + file.getName(), e);
+            return null;
+        }
+    }
 
     /**
      * Attempt to install the java 8 runtime, if necessary
@@ -72,7 +117,7 @@ public class AsyncAssetManager {
                         Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                     }
                     if (Tools.CTRLMAP_PATH != null) {
-                        Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
+                        unpackDefaultControlLayout(ctx);
                     }
                     if (Tools.DIR_DATA != null) {
                         Tools.copyAssetFile(ctx, "resolv.conf", Tools.DIR_DATA, false);

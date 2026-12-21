@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fxksync:font/logo.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": ["\uE000"]
+    }
+  ]
+}

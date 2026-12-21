@@ -411,6 +411,11 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
             Toast.makeText(requireContext(), R.string.fxk_downloading_fxkvisual_start, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (!Tools.isNetworkAvailable()) {
+            Toast.makeText(requireContext(), R.string.fxk_launching_without_fxkvisual_offline, Toast.LENGTH_LONG).show();
+            ExtraCore.setValue(ExtraConstants.LAUNCH_GAME_SKIP_VISUAL, true);
+            return;
+        }
         Toast.makeText(requireContext(), R.string.fxk_downloading_fxkvisual_start, Toast.LENGTH_SHORT).show();
         if (mPlayButton != null) mPlayButton.setEnabled(false);
         final Context appContext = requireContext().getApplicationContext();
@@ -435,10 +440,13 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                     ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
                 } else {
                     Toast.makeText(requireContext(),
-                            getString(R.string.fxk_fxkvisual_error, String.valueOf(errorMessage)),
+                            getString(R.string.fxk_launching_without_fxkvisual, String.valueOf(errorMessage)),
                             Toast.LENGTH_LONG).show();
                     applyContentState(mContentReady, FxkContent.getStatus(),
                             FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
+                    if (mPlayButton != null) mPlayButton.setEnabled(true);
+                    // Never block the launch because of FXKVisual: start the game without it.
+                    ExtraCore.setValue(ExtraConstants.LAUNCH_GAME_SKIP_VISUAL, true);
                 }
             }
         });

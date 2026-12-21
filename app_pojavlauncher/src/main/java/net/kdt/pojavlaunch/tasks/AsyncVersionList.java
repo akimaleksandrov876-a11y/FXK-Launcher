@@ -29,7 +29,8 @@ public class AsyncVersionList {
             File versionFile = new File(Tools.DIR_DATA + "/version_list.json");
             JMinecraftVersionList versionList = null;
             try{
-                if(!versionFile.exists() || (System.currentTimeMillis() > versionFile.lastModified() + 86400000 )){
+                boolean online = Tools.isNetworkAvailable();
+                if(online && (!versionFile.exists() || (System.currentTimeMillis() > versionFile.lastModified() + 86400000 ))){
                     versionList = downloadVersionList(LauncherPreferences.PREF_VERSION_REPOS);
                 }
             }catch (Exception e){

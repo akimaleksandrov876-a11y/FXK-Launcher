@@ -7,7 +7,7 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 - Только горизонтальная ориентация (`sensorLandscape`)
 - PC-интерфейс FXK Visuals: тёмное «жидкое стекло», сайдбар (Главная / Моды / Ресурспаки / Шейдеры / Сборки / Скины), приветствие, карточка сборки с ползунком ОЗУ, нижняя панель с кнопкой «Играть»
 - Одна версия: `1.21.4 Minecraft | FXK Visuals Fabric` (Fabric Loader 0.20.1, Minecraft 1.21.4, Java 21)
-- 25 модов из PC-сборки, конфиги, ресурспаки, шейдеры, `options.txt` и `servers.dat` встроены в APK; `FXKVisual-1.1.3.jar` (147 МБ) докачивается при первом нажатии «Играть»
+- 23 мода из PC-сборки (22 мода + встроенный FXK Sync), конфиги, ресурспаки, шейдеры, `options.txt` и `servers.dat` встроены в APK; `FXKVisual-1.1.3.jar` (147 МБ) докачивается при первом нажатии «Играть» (а без интернета игра запускается и без него)
 - Иконка приложения взята из PC-лаунчера
 - Встроенные JRE 8 / 17 / 21 (arm64)
 
@@ -24,17 +24,21 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 | Язык | системный (можно выбрать язык в настройках или по чипу языка сверху) |
 | JVM | G1GC: `MaxGCPauseMillis=40`, `G1HeapRegionSize=8M`, `G1ReservePercent=20`, `ParallelGCThreads=4`, `ConcGCThreads=2`, `UseStringDeduplication`, `DisableExplicitGC` |
 | Рендер | авто: LTW/ANGLE (`opengles3_ltw`) для 1.17+, иначе GL4ES (`opengles2`); Zink не выбирается автоматически |
+| Управление | новый `default.json` (29 элементов); свои раскладки при обновлении не затрагиваются |
+| Запуск без интернета | после первой загрузки игра запускается офлайн; без FXKVisual — тоже |
 
 ## Встроенная PC-сборка
 
 При первом запуске лаунчер создаёт единственный профиль, офлайн-аккаунт `steve` (старый профиль `dmead` один раз мигрируется на `steve`, свои аккаунты не трогаются) и распаковывает в папку игры содержимое `assets/fxk/content`:
 
-- 25 модов (Fabric API, Sodium, Sodium Extra, Lithium, ModernFix, ImmediatelyFast, EntityCulling, FerriteCore, ViaFabricPlus, CustomSkinLoader и др.);
-- `config/` (Sodium, ModernFix, ImmediatelyFast, Lithium, BadOptimizations и др.), `CustomSkinLoader/`, `fxkvisual/`;
+- 23 модов (Fabric API, Lithium, ModernFix, ImmediatelyFast, EntityCulling, FerriteCore, ViaFabricPlus, CustomSkinLoader, FXK Sync и др.);
+- `config/` (ModernFix, ImmediatelyFast, Lithium, BadOptimizations, More Culling и др.), `CustomSkinLoader/`, `fxkvisual/`;
 - `resourcepacks/Realistic_Minecraft_Pack`, `shaderpacks/FXK-Potato-60FPS.zip` и `MakeUp-UltraFast-9.6.zip`;
 - `options.txt`, `servers.dat`.
 
-`FXKVisual-1.1.3.jar` (147 МБ) не входит в APK: он хранится в репозитории тремя частями в `app_pojavlauncher/fxkvisual-asset/`, CI собирает его задачей `assembleFxkVisual` и прикрепляет к релизу `fxk-latest` рядом с APK. При нажатии «Играть» лаунчер сам скачивает мод в `mods/FXKVisual-1.1.3.jar` с проверкой размера и SHA-256 (запасной вариант — через GitHub API релиза), показывает прогресс и только потом запускает игру. Скачанный файл сохраняется между запусками.
+`FXKVisual-1.1.3.jar` (147 МБ) не входит в APK: он хранится в репозитории тремя частями в `app_pojavlauncher/fxkvisual-asset/`, CI собирает его задачей `assembleFxkVisual` и прикрепляет к релизу `fxk-latest` рядом с APK. При нажатии «Играть» лаунчер сам скачивает мод в `mods/FXKVisual-1.1.3.jar` с проверкой размера и SHA-256 (запасной вариант — через GitHub API релиза), показывает прогресс и запускает игру. Если интернета нет или загрузка не удалась, лаунчер не блокирует запуск: игра стартует без FXKVisual (появится уведомление), а скачанный файл сохраняется между запусками. После первой загрузки всех файлов игры запуск работает без интернета.
+
+**FXK Sync (`fxksync-1.0.0.jar`)** — встроенный клиентский мод (Fabric 1.21.4, Java 21), который делает косметику и анимации FXKVisual видимыми другим пользователям FXK на том же сервере и добавляет значок FXK возле ника (в Tab-списке и над головой). Обмен идёт через публичные MQTT-брокеры по WebSocket (`wss://broker.emqx.io:8084/mqtt`, запасной `wss://broker.hivemq.com:8884/mqtt`), профили привязаны к адресу сервера и живут 30 секунд без обновления. Настройки — `config/fxksync.json` (вкл/выкл синхронизации, косметики, анимаций, значка, интервал сердцебиения, TTL, список брокеров). Мод не обязателен для запуска и не требует FXKVisual: без него хуки FXKVisual не применяются, значок FXK продолжает работать, а без интернета синхронизация молча отключается. Исходники мода — в `fxk-sync-mod/`. Синхронизируются крылья Black / Demon 3D / Angel 3D / Crystal / Fairy / Angel Pack / Demon Pack / Butterfly / Phoenix, классическая шляпа, рога, ушки, колпак Санты, плащи и анимации (танец, сесть, лечь, сальто). Процедурные крылья Ghoul/Dragon, питомцы и особые шляпы (Pumpkin Wizard, Spider, Undertaker, PePe, Happy) рисуются FXKVisual только для локального игрока и пока не передаются.
 
 ## Возможности
 
@@ -48,9 +52,9 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 
 ### Совместимость с Android
 
-- Из сборки удалены конфликтующие и не подходящие для телефона моды: **async** (конфликтует с Moonrise/C2ME, нестабильный многопоточный тик сущностей), **c2me** (конфликты с FastQuit/Noisium/Structure Layout Optimizer, агрессивная многопоточная генерация чанков), **iris** (шейдеры слишком тяжёлые для мобильных GPU и конфликтуют с Sodium Extra/More Culling), **krypton** (конфликтует с ViaFabricPlus), **zakoopt** (PC-аддон к Sodium/ImmediatelyFast), **dynamic-fps**, **enhancedblockentities**, **cwb** (оконные хуки GLFW/JNA не работают на Android). При обновлении они автоматически удаляются из `mods/` и `mods-disabled/`.
+- Из сборки удалены конфликтующие и не подходящие для телефона моды: **async** (конфликтует с Moonrise/C2ME, нестабильный многопоточный тик сущностей), **c2me** (конфликты с FastQuit/Noisium/Structure Layout Optimizer, агрессивная многопоточная генерация чанков), **iris** (шейдеры слишком тяжёлые для мобильных GPU), **krypton** (конфликтует с ViaFabricPlus), **zakoopt** (PC-аддон к Sodium/ImmediatelyFast), **dynamic-fps**, **enhancedblockentities**, **cwb** (оконные хуки GLFW/JNA не работают на Android), а также **sodium**, **sodium-extra** и **reeses-sodium-options** (Sodium и связанные с ним моды убраны из сборки; More Culling оставлен с отключённым меню Sodium). При обновлении они автоматически удаляются из `mods/` и `mods-disabled/`.
 - **FXKVisual** — основные функции и ClickGUI работают через GLES/LTW; JNA/GLFW-хуки на Android могут быть недоступны.
-- Остальные 25 модов и FXKVisual работают через стандартный Fabric Loader 0.20.1 на Java 21.
+- Остальные 23 мода (включая FXK Sync) и FXKVisual работают через стандартный Fabric Loader 0.20.1 на Java 21.
 
 ## Структура
 
@@ -66,6 +70,7 @@ Android-лаунчер для **Minecraft: Java Edition** на базе PojavLau
 - `prefs/screens/LauncherPreferenceAppearanceFragment.java`, `res/xml/pref_appearance.xml` — экран тем, фона и языка.
 - `res/values/fxk_strings.xml` (английский по умолчанию), `res/values-ru/fxk_strings.xml` (русский), `res/values/fxk_arrays.xml`, `res/values-ru/fxk_arrays.xml`, `res/values/colors.xml`, `res/drawable/fxk_*`, `res/drawable/ic_fxk_*`.
 - `assets/fxk/content/` — PC-сборка; `assets/fxk/fabric-profile.json` — профиль Fabric Loader 0.20.1 для 1.21.4.
+- `fxk-sync-mod/` — исходники встроенного мода FXK Sync (`fxksync-1.0.0.jar` в `assets/fxk/content/mods/`); сборка: `gradle build` на JDK 21 (Fabric Loom 1.10.5).
 - `.github/workflows/build.yml` — сборка `FXKVisual-1.1.3.jar` и APK, подпись и публикация обоих файлов в релиз `fxk-latest`.
 
 ## Сборка через GitHub Actions

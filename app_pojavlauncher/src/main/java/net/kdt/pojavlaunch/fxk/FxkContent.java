@@ -60,8 +60,8 @@ public final class FxkContent {
             "https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/fxk-latest/" + FXKVISUAL_NAME;
     public static final String FXKVISUAL_RELEASE_API =
             "https://api.github.com/repos/akimaleksandrov876-a11y/FXK-Launcher/releases/tags/fxk-latest";
-    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.1";
-    private static final long BUNDLED_CONTENT_BYTES = 35007429L;
+    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.3";
+    private static final long BUNDLED_CONTENT_BYTES = 33297956L;
     private static final String USER_AGENT = "FXK-Launcher/1.0 (Android; FXKVisual downloader)";
 
     private static final String BUNDLE_MARKER = ".fxk-bundle.txt";
@@ -77,6 +77,9 @@ public final class FxkContent {
             "enhancedblockentities-",
             "iris-",
             "krypton-",
+            "reeses-sodium-options-",
+            "sodium-",
+            "sodium_",
             "zakoopt-"
     };
     private static final String[] BUNDLED_OTHER_MODS = new String[]{
@@ -89,6 +92,7 @@ public final class FxkContent {
             "fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
             "fastquit-3.0.0+1.21.4.jar",
             "ferritecore-7.1.3-fabric-1.21.4.jar",
+            "fxksync-1.0.0.jar",
             "fzzy_config-0.7.7+1.21.3.jar",
             "ImmediatelyFast-Fabric-1.8.7-1.21.4.jar",
             "language-reload-1.7.6+1.21.4.jar",
@@ -99,10 +103,7 @@ public final class FxkContent {
             "noisium-fabric-2.5.0-mc1.21.4.jar",
             "particle_core-0.3.3+1.21.4.jar",
             "placeholder-api-2.5.2+1.21.3.jar",
-            "reeses-sodium-options-fabric-1.8.3+mc1.21.4.jar",
             "resourcefulconfig-fabric-1.21.4-3.4.3.jar",
-            "sodium-extra-fabric-0.6.1+mc1.21.4.jar",
-            "sodium-fabric-0.6.13+mc1.21.4.jar",
             "structure_layout_optimizer-fabric-1.1.4.jar",
             "ViaFabricPlus-4.0.5-BACKPORT.jar"
     };
@@ -845,7 +846,8 @@ public final class FxkContent {
         try {
             if (!disabledDir.exists()) disabledDir.mkdirs();
             String note = "Моды, несовместимые с Android или конфликтующие между собой, удалены из сборки: "
-                    + "async, c2me, cwb, dynamic-fps, enhancedblockentities, iris, krypton, zakoopt.\n"
+                    + "async, c2me, cwb, dynamic-fps, enhancedblockentities, iris, krypton, "
+                    + "reeses-sodium-options, sodium, sodium-extra, zakoopt.\n"
                     + "Остальные " + BUNDLED_OTHER_MODS.length + " модов и FXKVisual работают в mods/.\n";
             writeBytes(new File(disabledDir, "README.txt"), note.getBytes(StandardCharsets.UTF_8));
         } catch (Throwable ignored) {

@@ -19,6 +19,8 @@ public class ExtraConstants {
     public static final String REFRESH_VERSION_SPINNER = "refresh_version";
     /* ExtraCore Constant: When we want to launch the game */
     public static final String LAUNCH_GAME = "launch_game";
+    /* ExtraCore Constant: Launch the game right away, without waiting for FXKVisual */
+    public static final String LAUNCH_GAME_SKIP_VISUAL = "launch_game_skip_visual";
 
 
 

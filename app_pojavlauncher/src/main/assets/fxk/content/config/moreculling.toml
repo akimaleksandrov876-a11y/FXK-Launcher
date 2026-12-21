@@ -1,5 +1,5 @@
 version = 1
-enableSodiumMenu = true
+enableSodiumMenu = false
 dontCull = []
 cloudCulling = true
 signTextCulling = true

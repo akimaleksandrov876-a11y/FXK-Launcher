@@ -41,8 +41,8 @@ import java.util.zip.ZipFile;
 
 /**
  * Installs lightweight optimization mods from Modrinth into <gameDir>/mods.
- * Fabric: Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast.
- * Forge/NeoForge: Embeddium, Radium (Lithium port), FerriteCore, EntityCulling, ImmediatelyFast.
+ * Fabric: Lithium, FerriteCore, EntityCulling, ImmediatelyFast.
+ * Forge/NeoForge: Radium (Lithium port), FerriteCore, EntityCulling, ImmediatelyFast.
  */
 public final class FxkModInstaller {
     public interface Callback {
@@ -127,10 +127,10 @@ public final class FxkModInstaller {
         }
     }
     private static final String[] FABRIC_MODS = {
-            "sodium", "lithium", "ferrite-core", "entityculling", "immediatelyfast"
+            "lithium", "ferrite-core", "entityculling", "immediatelyfast"
     };
     private static final String[] FORGE_MODS = {
-            "embeddium", "radium", "ferrite-core", "entityculling", "immediatelyfast"
+            "radium", "ferrite-core", "entityculling", "immediatelyfast"
     };
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
 
@@ -802,7 +802,7 @@ public final class FxkModInstaller {
         if (!tempFile.renameTo(manifestFile)) tempFile.delete();
     }
 
-    /** Finds an already present jar for a Modrinth slug, e.g. sodium-fabric-0.5.8.jar or ferritecore-6.0.1.jar. */
+    /** Finds an already present jar for a Modrinth slug, e.g. ferritecore-7.1.3-fabric-1.21.4.jar. */
     private static File findInstalledBySlug(File modsDir, String slug) {
         File[] files = modsDir.listFiles((dir, name) -> {
             String lower = name.toLowerCase(Locale.ROOT);

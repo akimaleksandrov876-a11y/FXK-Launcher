@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "fxksync",
+  "version": "${version}",
+  "name": "FXK Sync",
+  "description": "Cross-player FXKVisual cosmetics, animations and FXK badge sync.",
+  "authors": [
+    "FXK"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.fxk.sync.FxkSyncClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "fxksync.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "fxksync.fxk.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "fxkvisual": "*"
+  }
+}

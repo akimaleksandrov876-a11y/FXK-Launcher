@@ -134,9 +134,15 @@ public class LauncherActivity extends BaseActivity {
             return false;
         }
 
-        if (!FxkContent.isFxkVisualInstalled()) {
+        if (!ExtraConstants.LAUNCH_GAME_SKIP_VISUAL.equals(key) && !FxkContent.isFxkVisualInstalled()) {
             // FXKVisual is not shipped inside the APK anymore: download it right before launch.
+            // Offline (or if the download fails) the game still launches, just without FXKVisual.
             if (mFxkVisualDownloading) return false;
+            if (!Tools.isNetworkAvailable()) {
+                Toast.makeText(this, R.string.fxk_launching_without_fxkvisual_offline, Toast.LENGTH_LONG).show();
+                launchGame(prof);
+                return false;
+            }
             mFxkVisualDownloading = true;
             Toast.makeText(this, R.string.fxk_downloading_fxkvisual_start, Toast.LENGTH_SHORT).show();
             FxkContent.downloadFxkVisualAsync(getApplicationContext(), new FxkContent.DownloadListener() {
@@ -151,8 +157,9 @@ public class LauncherActivity extends BaseActivity {
                         ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
                     } else {
                         Toast.makeText(LauncherActivity.this,
-                                getString(R.string.fxk_fxkvisual_error, String.valueOf(errorMessage)),
+                                getString(R.string.fxk_launching_without_fxkvisual, String.valueOf(errorMessage)),
                                 Toast.LENGTH_LONG).show();
+                        launchGame(prof);
                     }
                 }
             });
@@ -269,6 +276,7 @@ public class LauncherActivity extends BaseActivity {
         ExtraCore.addExtraListener(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
 
         ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
+        ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME_SKIP_VISUAL, mLaunchGameListener);
 
         new AsyncVersionList().getVersionList(versions -> ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, versions), false);
 
@@ -310,6 +318,7 @@ public class LauncherActivity extends BaseActivity {
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);
+        ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME_SKIP_VISUAL, mLaunchGameListener);
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
     }

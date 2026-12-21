@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.fxk.sync.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "fxksync.refmap.json",
+  "client": [
+    "EntityRendererMixin",
+    "PlayerListHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
