@@ -13,7 +13,8 @@
     "BackgroundRendererMixin",
     "BiomeColorsMixin",
     "InGameHudMixin",
-    "InGameOverlayRendererMixin"
+    "InGameOverlayRendererMixin",
+    "KeyboardMixin"
   ],
   "injectors": {
     "defaultRequire": 0

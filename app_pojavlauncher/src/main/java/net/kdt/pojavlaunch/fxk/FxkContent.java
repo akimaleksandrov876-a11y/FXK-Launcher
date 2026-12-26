@@ -60,8 +60,8 @@ public final class FxkContent {
             "https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/fxk-latest/" + FXKVISUAL_NAME;
     public static final String FXKVISUAL_RELEASE_API =
             "https://api.github.com/repos/akimaleksandrov876-a11y/FXK-Launcher/releases/tags/fxk-latest";
-    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.4";
-    private static final long BUNDLED_CONTENT_BYTES = 33401496L;
+    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.5";
+    private static final long BUNDLED_CONTENT_BYTES = 33403660L;
     private static final String USER_AGENT = "FXK-Launcher/1.0 (Android; FXKVisual downloader)";
 
     private static final String BUNDLE_MARKER = ".fxk-bundle.txt";

@@ -16,6 +16,7 @@ import java.util.List;
  * Left: category tabs. Right: preset selector for the selected category.
  */
 public class SkinsMenuScreen extends Screen {
+    private final Screen parent;
     private String selectedCategory = "talismans";
     private int left;
     private int top;
@@ -24,12 +25,40 @@ public class SkinsMenuScreen extends Screen {
     private int rightW;
     private int bottom;
 
-    public SkinsMenuScreen() {
+    public SkinsMenuScreen(Screen parent) {
         super(Text.literal("FXK Skins"));
+        this.parent = parent;
+    }
+
+    public SkinsMenuScreen() {
+        this(null);
+    }
+
+    public Screen getParentScreen() {
+        return parent;
     }
 
     public void setSelectedCategory(String id) {
         this.selectedCategory = id == null ? "talismans" : id;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (FxkSkinsClient.isMenuKey(keyCode, scanCode)) {
+            close();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void close() {
+        if (client == null) return;
+        try {
+            client.setScreen(parent);
+        } catch (Throwable t) {
+            client.setScreen(null);
+        }
     }
 
     private void refresh() {
