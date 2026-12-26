@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fxkskins",
+  "version": "${version}",
+  "name": "FXK Skins",
+  "description": "FXK Visual companion: custom skins for talismans, armor, swords, mace, trident and items, plus sky/fog, grass, fire, HUD, presets, pixel studio and optimizer.",
+  "authors": [
+    "FXK"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.fxk.skins.FxkSkinsClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "fxkskins.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "fxkvisual": "*"
+  }
+}

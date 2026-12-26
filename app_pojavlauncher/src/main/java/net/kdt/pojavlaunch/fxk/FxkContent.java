@@ -60,8 +60,8 @@ public final class FxkContent {
             "https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/fxk-latest/" + FXKVISUAL_NAME;
     public static final String FXKVISUAL_RELEASE_API =
             "https://api.github.com/repos/akimaleksandrov876-a11y/FXK-Launcher/releases/tags/fxk-latest";
-    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.3";
-    private static final long BUNDLED_CONTENT_BYTES = 33297956L;
+    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.4";
+    private static final long BUNDLED_CONTENT_BYTES = 33401496L;
     private static final String USER_AGENT = "FXK-Launcher/1.0 (Android; FXKVisual downloader)";
 
     private static final String BUNDLE_MARKER = ".fxk-bundle.txt";
@@ -92,6 +92,7 @@ public final class FxkContent {
             "fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
             "fastquit-3.0.0+1.21.4.jar",
             "ferritecore-7.1.3-fabric-1.21.4.jar",
+            "fxkskins-1.0.0.jar",
             "fxksync-1.0.0.jar",
             "fzzy_config-0.7.7+1.21.3.jar",
             "ImmediatelyFast-Fabric-1.8.7-1.21.4.jar",

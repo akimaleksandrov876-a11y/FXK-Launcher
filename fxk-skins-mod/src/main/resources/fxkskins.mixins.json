@@ -1,0 +1,21 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.fxk.skins.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "fxkskins.refmap.json",
+  "client": [
+    "ItemModelManagerMixin",
+    "ItemRenderStateAccessor",
+    "LayerRenderStateAccessor",
+    "EquipmentModelLayerMixin",
+    "ClientWorldMixin",
+    "BackgroundRendererMixin",
+    "BiomeColorsMixin",
+    "InGameHudMixin",
+    "InGameOverlayRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

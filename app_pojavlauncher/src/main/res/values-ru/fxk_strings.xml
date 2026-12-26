@@ -85,7 +85,7 @@
     <string name="fxk_install_busy">Другая установка уже выполняется, подождите…</string>
     <string name="fxk_modpack_installed">Модпак %1$s сохранён как %2$s, скачано модов: %3$d</string>
 
-    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 24 (23 встроенных + FXKVisual)\nНесовместимые с Android и конфликтующие моды удалены из сборки.\nКонфиги, ресурспаки и шейдеры распакованы из PC-версии лаунчера.\nFXKVisual автоматически скачивается при первом нажатии «Играть».\nFXKSync (встроен): косметика, анимации и значок FXK видны другим пользователям FXK на том же сервере.\nПамять по умолчанию: 6 ГБ. Разрешение: 100%.</string>
+    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 25 (24 встроенных + FXKVisual)\nНесовместимые с Android и конфликтующие моды удалены из сборки.\nКонфиги, ресурспаки и шейдеры распакованы из PC-версии лаунчера.\nFXKVisual автоматически скачивается при первом нажатии «Играть».\nFXKSync (встроен): косметика, анимации и значок FXK видны другим пользователям FXK на том же сервере.\nFXK Skins (встроен): меню на Правый Shift — скины талисманов, брони, мечей, булавы/трезубца, предметов, неба, травы, огня, HUD, темы, студия скинов и оптимизатор.\nПамять по умолчанию: 6 ГБ. Разрешение: 100%.</string>
     <string name="fxk_builds_downloaded">Скачано модпаков: %1$d</string>
     <string name="fxk_skins_details">Текущий аккаунт: %1$s\nТип: офлайн-профиль (можно добавить Microsoft во всплывающем меню сверху).\n\nCustomSkinLoader установлен и настроен из PC-сборки.\nПапка скинов: %2$s</string>
     <string name="fxk_skins_account">Текущий аккаунт: %1$s</string>
