@@ -20,6 +20,9 @@ import org.lwjgl.glfw.GLFW;
  *    otherwise (FXKVisual missing or rebound) we open the FXK Skins menu ourselves;
  *  - while an FXKVisual screen is already open: vanilla does not fire key bindings, so KeyboardMixin calls
  *    handleRawKey(), which opens FXK Skins on top of FXKVisual's ClickGUI (closing it returns there).
+ *
+ * FXKVisual's card ClickGUI also lists FXK Skins as a module (see FXKCardClickGuiScreenMixin);
+ * clicking that module calls openFromClickGui().
  */
 public class FxkSkinsClient implements ClientModInitializer {
     public static final String MOD_ID = "fxkskins";
@@ -100,6 +103,23 @@ public class FxkSkinsClient implements ClientModInitializer {
         if (screen == null) return false;
         String name = screen.getClass().getName();
         return name.startsWith("com.fxk.clickgui.") || name.startsWith("fxkvisual.");
+    }
+
+    /**
+     * Called when the "FXK Skins" module card is clicked in FXKVisual's card ClickGUI.
+     * Opens the FXK Skins menu with the ClickGUI as parent, so Esc / "Готово" / Right Shift return to it.
+     */
+    public static void openFromClickGui() {
+        try {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client == null) return;
+            Screen current = client.currentScreen;
+            if (current instanceof SkinsMenuScreen || current instanceof SkinsStudioScreen) return;
+            Screen parent = isFxkVisualScreen(current) ? current : null;
+            pendingOpenTick = -1;
+            client.setScreen(new SkinsMenuScreen(parent));
+        } catch (Throwable ignored) {
+        }
     }
 
     /**

@@ -3,7 +3,6 @@
   "minVersion": "0.8",
   "package": "com.fxk.skins.mixin",
   "compatibilityLevel": "JAVA_21",
-  "refmap": "fxkskins.refmap.json",
   "client": [
     "ItemModelManagerMixin",
     "ItemRenderStateAccessor",
@@ -14,7 +13,8 @@
     "BiomeColorsMixin",
     "InGameHudMixin",
     "InGameOverlayRendererMixin",
-    "KeyboardMixin"
+    "KeyboardMixin",
+    "FXKCardClickGuiScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 0

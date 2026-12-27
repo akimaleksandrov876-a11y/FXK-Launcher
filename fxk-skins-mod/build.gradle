@@ -11,7 +11,9 @@ base {
 
 loom {
     mixin {
-        defaultRefmapName = "fxkskins.refmap.json"
+        // FXKVisual is closed-source and not on the compile classpath, so the optional ClickGUI mixin
+        // targets it by name. The tiny-remapper mixin extension remaps the other mixins in place.
+        useLegacyMixinAp = false
     }
 }
 
