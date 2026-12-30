@@ -13,7 +13,11 @@ public final class ItemTransforms {
 
     private static Transformation tr(float rx, float ry, float rz, float tx, float ty, float tz,
                                      float sx, float sy, float sz) {
-        return new Transformation(new Vector3f(rx, ry, rz), new Vector3f(tx, ty, tz), new Vector3f(sx, sy, sz));
+        // Vanilla JSON display translations are in 1/16 block units; Transformation.apply uses blocks.
+        // The vanilla deserializer multiplies them by 0.0625 (Transformation.Deserializer), so do the same.
+        return new Transformation(new Vector3f(rx, ry, rz),
+                new Vector3f(tx * 0.0625f, ty * 0.0625f, tz * 0.0625f),
+                new Vector3f(sx, sy, sz));
     }
 
     private static ModelTransformation buildGenerated() {

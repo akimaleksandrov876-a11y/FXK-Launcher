@@ -462,6 +462,8 @@ public class SkinsMenuScreen extends Screen {
 
         switch (cat.type) {
             case TALISMAN:
+                drawItemTex(context, opt.tex != null ? opt.tex : "talisman_krushitel", px, py);
+                break;
             case SWORD:
                 drawItemTex(context, opt.tex, px, py);
                 break;
