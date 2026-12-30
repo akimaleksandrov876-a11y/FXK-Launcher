@@ -163,6 +163,18 @@ public class SkinsStudioScreen extends Screen {
     }
 
     private void save() {
+        boolean hasPixels = false;
+        for (int p : pixels) {
+            if ((p >>> 24) != 0) {
+                hasPixels = true;
+                break;
+            }
+        }
+        if (!hasPixels) {
+            status = "Пусто: сначала нарисуй скин (ЛКМ)";
+            statusColor = 0xFFFF6B6B;
+            return;
+        }
         String raw = nameField != null ? nameField.getText() : nameToShow;
         String name = SkinTextures.sanitizeName(raw);
         if (name.isEmpty()) name = "my_skin";
