@@ -21,8 +21,12 @@ def runtime = tasks.register('prepareParkRuntime') {
         archive.parentFile.mkdirs()
         File part = File.createTempFile('llama-', '.part', archive.parentFile)
         try {
-            def url = new URL("https://github.com/ggml-org/llama.cpp/releases/download/b13844/$archiveName")
-            url.withInputStream(connectTimeout: 20000, readTimeout: 60000) { input -> part.withOutputStream { it << input } }
+            def connection = new URL("https://github.com/ggml-org/llama.cpp/releases/download/b13844/$archiveName").openConnection()
+            connection.connectTimeout = 20000
+            connection.readTimeout = 60000
+            connection.inputStream.withCloseable { input ->
+                part.withOutputStream { output -> output << input }
+            }
             if (!verifyArchive(part)) throw new GradleException('Unexpected llama.cpp Android archive')
             java.nio.file.Files.move(part.toPath(), archive.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         } finally { part.delete() }
