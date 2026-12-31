@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FXK Launcher — скачать для Windows и Android | FXK Visual</title>
+  <meta name="description" content="Скачай FXK Launcher для Windows x64 и Android ARM64. Моды, скины и эффекты для Minecraft Java 1.21.4. Скриншоты и инструкция по установке FXK Orbit.">
+  <meta name="theme-color" content="#090b18">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="FXK Launcher для Windows и Android">
+  <meta property="og:description" content="Моды, скины и визуальные эффекты для Minecraft Java 1.21.4. Выбери свою версию FXK Orbit.">
+  <meta property="og:image" content="https://akimaleksandrov876-a11y.github.io/FXK-Launcher/assets/cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="FXK Launcher — домик под северным сиянием">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/orbit.svg">
+  <link rel="preload" href="assets/winter.webp" as="image">
+  <link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#downloads">К загрузкам</a>
+  <header class="header">
+    <div class="wrap bar">
+      <a class="brand" href="#home" aria-label="FXK Visual — главная">
+        <img src="assets/orbit.svg" width="44" height="41" alt="">
+        <span>FXK <b>Visual</b></span>
+      </a>
+      <nav aria-label="Разделы сайта" id="navigation">
+        <a href="#home" aria-current="location">Скачать</a>
+        <a href="#gallery">Галерея</a>
+        <a href="#install">Установка</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="tools">
+        <button hidden class="icon-btn snow" id="snow" type="button" aria-label="Снег на сайте" aria-pressed="false">
+          <svg aria-hidden="true"><use href="assets/icons.svg#snow"/></svg>
+        </button>
+        <a class="repo" href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/tree/preview/orbit-newyear-20261231" aria-label="Проект FXK Launcher на GitHub" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="assets/icons.svg#github"/></svg>
+          <span>GitHub</span>
+          <svg class="external" aria-hidden="true"><use href="assets/icons.svg#external"/></svg>
+        </a>
+        <button hidden class="icon-btn menu" type="button" aria-label="Меню" aria-controls="navigation" aria-expanded="false">
+          <svg aria-hidden="true"><use href="assets/icons.svg#menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home" aria-labelledby="title">
+      <div class="scene" aria-hidden="true">
+        <img src="assets/winter.webp" width="1280" height="572" fetchpriority="high" alt="">
+        <canvas id="snowfall"></canvas>
+      </div>
+      <div class="wrap introduction">
+        <div class="edition">
+          <svg aria-hidden="true"><use href="assets/icons.svg#snow"/></svg>
+          Зимнее обновление · Бета
+        </div>
+        <h1 id="title">FXK <span>Launcher</span></h1>
+        <p class="description">Моды, скины и визуальные эффекты для&nbsp;Minecraft&nbsp;Java&nbsp;1.21.4 на&nbsp;ПК и&nbsp;телефоне.</p>
+        <div class="downloads" id="downloads" role="group" aria-label="Скачать FXK Orbit">
+          <a class="download" data-platform="windows" href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/orbit-windows-2.0.0/FXK-Orbit-Windows-x64.zip" download="FXK-Orbit-Windows-x64.zip">
+            <svg aria-hidden="true" class="platform-icon"><use href="assets/icons.svg#windows"/></svg>
+            <span>Скачать на ПК<small>Windows x64 · ZIP · 1,33 ГБ</small></span>
+            <svg aria-hidden="true" class="download-icon"><use href="assets/icons.svg#download"/></svg>
+          </a>
+          <a class="download" data-platform="android" href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/orbit-newyear-20261231/FXK-Orbit-NewYear-arm64.apk" download="FXK-Orbit-NewYear-arm64.apk">
+            <svg aria-hidden="true" class="platform-icon"><use href="assets/icons.svg#android"/></svg>
+            <span>Скачать на телефон<small>Android ARM64 · APK · 146 МБ</small></span>
+            <svg aria-hidden="true" class="download-icon"><use href="assets/icons.svg#download"/></svg>
+          </a>
+        </div>
+        <div class="helpers">
+          <a href="#install"><svg aria-hidden="true"><use href="assets/icons.svg#book"/></svg>Как установить</a>
+          <a id="show-qr" href="assets/android-qr.png"><svg aria-hidden="true"><use href="assets/icons.svg#qr"/></svg>QR-код для Android</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="section-heading">
+        <h2 id="gallery-title">Галерея</h2>
+        <div class="arrows" hidden>
+          <button class="icon-btn prev" type="button" aria-label="Листать влево" aria-controls="images"><svg aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+          <button class="icon-btn next" type="button" aria-label="Листать вправо" aria-controls="images"><svg aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="images" id="images">
+        <a href="assets/gallery/windows.webp">
+          <img src="assets/gallery/windows.webp" alt="Главный экран FXK Orbit со списком сцен" width="1280" height="820">
+          <span>Лаунчер на ПК</span>
+        </a>
+        <a href="assets/gallery/android.webp">
+          <img src="assets/gallery/android.webp" alt="Зимняя тема и сенсорное управление на телефоне" width="1008" height="504">
+          <span>Лаунчер на Android</span>
+        </a>
+        <a href="assets/gallery/aurora.webp">
+          <img src="assets/gallery/aurora.webp" alt="Ночное небо над домом в Minecraft со светлячками и сиянием" width="1440" height="810">
+          <span>Северное сияние</span>
+        </a>
+        <a href="assets/gallery/orbit.webp">
+          <img src="assets/gallery/orbit.webp" alt="Вкладки модулей и настройки частиц FXK Visual" width="1600" height="900" loading="lazy">
+          <span>Меню эффектов</span>
+        </a>
+        <a href="assets/gallery/sakura.webp">
+          <img src="assets/gallery/sakura.webp" alt="Розовое небо и лепестки сакуры в игре" width="1440" height="810" loading="lazy">
+          <span>Время сакуры</span>
+        </a>
+        <a href="assets/gallery/wings.webp">
+          <img src="assets/gallery/wings.webp" alt="Светящиеся крылья и плащ в снегопаде" width="1440" height="810" loading="lazy">
+          <span>Образ «Лунная моль»</span>
+        </a>
+        <a href="assets/gallery/park.webp">
+          <img src="assets/gallery/park.webp" alt="Окно чата с локальным помощником FXK Orbit" width="1280" height="820" loading="lazy">
+          <span>Помощник «Парк»</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap information" id="install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">Установка</h2>
+        <div class="switch" role="group" aria-label="Инструкция для платформы" hidden>
+          <button type="button" aria-controls="windows" aria-pressed="true"><svg aria-hidden="true"><use href="assets/icons.svg#windows"/></svg>Windows</button>
+          <button type="button" aria-controls="android" aria-pressed="false"><svg aria-hidden="true"><use href="assets/icons.svg#android"/></svg>Android</button>
+        </div>
+      </div>
+      <div class="guides">
+        <article id="windows">
+          <h3>FXK Orbit для Windows x64</h3>
+          <ol>
+            <li>Распакуй ZIP целиком. В папке <code>PC</code> открой <code>FXKlauncher.exe</code>. Оставь рядом с ним все папки из архива.</li>
+            <li>В «Настройках» выбери папку своего профиля Fabric 1.21.4 и EXE лаунчера Minecraft. Для игры нужна Java 21.</li>
+            <li>Закрой игру, выбери «Сборка» → «Установить моды». Нажми «Играть» и запусти тот же профиль во внешнем лаунчере.</li>
+          </ol>
+          <p>Предварительная версия. У EXE нет цифровой подписи издателя. Сохрани копию профиля перед установкой модов.</p>
+          <div class="links">
+            <a href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/orbit-windows-2.0.0/FXK-Orbit-Windows-x64.zip.sha256"><svg aria-hidden="true"><use href="assets/icons.svg#shield"/></svg>SHA-256 архива</a>
+            <a href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/tag/orbit-windows-2.0.0">О сборке <svg class="external" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+          </div>
+        </article>
+        <article id="android">
+          <h3>FXK Orbit для Android ARM64</h3>
+          <ol>
+            <li>Скачай APK на телефон. Открой файл из «Загрузок» и проверь, что устанавливаешь FXK Orbit.</li>
+            <li>Если Android запросит разрешение на установку, дай его только приложению, в котором открыл файл. После установки разрешение можно отключить.</li>
+            <li>Открой FXK Orbit, выбери профиль и нажми «Играть». Для первой загрузки Minecraft и FXKVisual понадобится интернет.</li>
+          </ol>
+          <p>Новогодняя версия с тестовой подписью. Её можно установить рядом с обычным FXK Launcher. Папки игры будут разными.</p>
+          <div class="links">
+            <a href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/orbit-newyear-20261231/FXK-Orbit-NewYear-arm64.apk.sha256"><svg aria-hidden="true"><use href="assets/icons.svg#shield"/></svg>SHA-256 APK</a>
+            <a href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/tag/orbit-newyear-20261231">О сборке <svg class="external" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap information" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Частые вопросы</h2>
+      <div class="questions">
+        <details>
+          <summary>На каких устройствах работает FXK?</summary>
+          <p>На ПК нужна Windows x64. На телефоне для установки APK нужен Android 5.0 или новее с поддержкой ARM64 (arm64-v8a), для локального чата с моделью — Android 9 или новее. Версий для iOS, macOS и Linux пока нет.</p>
+        </details>
+        <details>
+          <summary>Зачем на ПК нужен ещё один лаунчер?</summary>
+          <p>FXK Orbit устанавливает моды и управляет эффектами. Вход в аккаунт и запуск Minecraft Java Edition остаются в твоём лаунчере. Перед настройкой создай там профиль Fabric для Minecraft 1.21.4.</p>
+        </details>
+        <details>
+          <summary>Почему архив для Windows весит 1,33 ГБ?</summary>
+          <p>Внутри есть Java для FXK, моды и языковая модель Qwen3 для «Парка». Она работает на компьютере. На Android модель можно загрузить отдельно в настройках «Парка».</p>
+        </details>
+        <details>
+          <summary>Как включить снег в лаунчере на телефоне?</summary>
+          <p>Нажми снежинку рядом с выбором языка. Для зимнего пейзажа открой «Настройки» → «Темы, фон и язык», выбери «Новый год» и фон «По теме». При выключенных системных анимациях снежинки могут оставаться неподвижными.</p>
+        </details>
+        <details>
+          <summary>Где скачать обычный FXK Launcher?</summary>
+          <p>На сайте доступны предварительные сборки FXK Orbit. Стабильный <a href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/tag/fxk-latest">FXK Launcher для Android</a> остаётся на GitHub. Перед удалением любой версии сохрани копии миров.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#home"><img src="assets/orbit.svg" width="35" height="33" alt=""><span>FXK <b>Visual</b></span></a>
+      <p>Независимый проект. FXK Visual не связан с Mojang Studios или Microsoft.</p>
+      <a class="all-releases" href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases">Все версии <svg class="external" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+    </div>
+  </footer>
+
+  <dialog id="qr" aria-labelledby="qr-title">
+    <form method="dialog"><button class="icon-btn" aria-label="Закрыть QR-код" autofocus><svg aria-hidden="true"><use href="assets/icons.svg#close"/></svg></button></form>
+    <h2 id="qr-title">Скачать на Android</h2>
+    <p>Наведи камеру телефона на QR-код, чтобы скачать APK с GitHub.</p>
+    <img src="assets/android-qr.png" alt="QR-код для загрузки FXK Orbit на Android" width="570" height="570">
+    <p>Android ARM64 · 146 МБ</p>
+    <a href="https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/orbit-newyear-20261231/FXK-Orbit-NewYear-arm64.apk">Прямая ссылка на APK <svg aria-hidden="true"><use href="assets/icons.svg#download"/></svg></a>
+  </dialog>
+
+  <dialog id="viewer" aria-label="Просмотр скриншотов">
+    <form method="dialog"><button class="icon-btn" aria-label="Закрыть скриншот" autofocus><svg aria-hidden="true"><use href="assets/icons.svg#close"/></svg></button></form>
+    <img alt="" draggable="false">
+    <div class="viewer-controls">
+      <button class="icon-btn prev" type="button" aria-label="Предыдущий скриншот"><svg aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+      <p aria-live="polite"><span></span><small></small></p>
+      <button class="icon-btn next" type="button" aria-label="Следующий скриншот"><svg aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>
