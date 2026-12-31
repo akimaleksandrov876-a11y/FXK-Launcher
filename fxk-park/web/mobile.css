@@ -1,0 +1,103 @@
+/* The main launcher and Minecraft both open Park in a landscape WebView. */
+.android .native{display:none!important}
+.android header{gap:10px;padding-left:10px}
+.android header h1{margin-right:auto}
+.android .iconbutton{width:42px;height:42px}
+.android #back{color:var(--ink)}
+.android #back svg{width:22px;height:22px}
+.android #engine{min-height:22px}
+.android .composer{padding-top:6px;padding-bottom:6px}
+.android #form{padding:5px 7px;border-radius:16px}
+.android #input{font-size:16px;max-height:30vh}
+.android .footnote{padding-top:3px}
+.android .slider input{height:30px}
+.android .control select{min-height:38px}
+.android .switch:before{content:'';position:absolute;left:-4px;right:-4px;top:-10px;bottom:-10px}
+.android .panel .setting{flex-wrap:nowrap}
+.android #mobile-mods{margin-top:12px;font-size:13px}
+.android #model-buttons{margin-top:15px}
+.android #model-progress{display:block;width:100%;height:8px;accent-color:var(--accent);margin:7px 0 12px}
+.android #model-error{margin:0 0 12px}
+.android #model-state{font-variant-numeric:tabular-nums}
+.android #remove-model{color:#ffcecc}
+.android dialog{max-height:92vh;overflow:auto}
+.android .portrait{height:min(18vh,152px);width:min(18vh,152px)}
+
+/* WebView 83 understands grid gaps, but ignores them on flex containers. */
+.android .connection,.android .message,.android .suggestion,.android #form,
+.android .mod,.android .version,.android .control-head,.android .tag,
+.android .primary,.android .secondary,.android .glass,.android .quick{gap:0}
+.android .dot{margin-right:6px}
+.android .mark,.android .mod>svg,.android .version>svg,.android .control-head>svg{margin-right:10px}
+.android .suggestion svg,.android .primary svg,.android .secondary svg,
+.android .glass svg,.android .quick svg,.android .tag svg{margin-right:8px}
+.android .tag span,.android #input{margin:0 6px}
+.android .buttons{column-gap:0}
+.android .buttons>button:not([hidden])~button{margin-left:9px}
+.android .hero:after,.android #valley,.android .tile img,.android .tile:after{top:0;right:0;bottom:0;left:0}
+
+@media(min-width:611px) and (max-height:550px){
+  .android{--rail:82px;--pad:18px}
+  .android .rail{align-items:stretch;padding:6px 5px;overflow-y:auto}
+  .android .rail .brand,.android .rail .profile,.android .rail nav small{display:none}
+  .android .rail nav{margin:0;gap:2px}
+  .android .rail nav button{height:clamp(43px,18vh,64px);justify-content:center;flex-direction:column;gap:3px;padding:0}
+  .android .rail nav button span{display:block;font-size:10px}
+  .android .rail nav button svg{width:18px;height:18px}
+  .android header{height:48px}
+  .android h1{font-size:19px}
+  .android .head-actions{gap:4px}
+  .android .connection{padding:5px 10px;font-size:11px}
+  .android .hero{min-height:178px;flex-basis:196px}
+  .android .hero-content{padding:14px 24px}
+  .android .hero h2{font-size:35px;margin:8px 0 4px}
+  .android .hero .buttons{margin-top:14px}
+  .android .hero button{min-height:40px}
+  .android .panel,.android #controls .panel{padding:14px 16px}
+  .android .panel p{font-size:12px}
+  .android #park{grid-template-columns:minmax(0,1fr)}
+  .android .context{display:none}
+  .android #chat{padding-top:6px;padding-bottom:0}
+  .android #greeting{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:16px;max-width:640px;text-align:left;padding:5px 0}
+  .android .portrait{grid-row:1/3;width:88px;height:88px;align-self:start}
+  .android #greeting h2{font-size:23px;align-self:end;margin-top:0}
+  .android #greeting p{font-size:12px;line-height:1.45;align-self:start;margin:5px 0 0;max-width:480px}
+  .android #suggestions{grid-column:1/-1;margin-top:9px;gap:6px}
+  .android .suggestion{padding:7px 10px;min-height:42px;border-radius:11px}
+  .android .message{margin-bottom:14px}
+  .android .message p{font-size:13px}
+  .android .proposal{margin-top:8px}
+  .android .diff{padding:8px 12px}
+  .android .proposal .buttons{padding:9px 12px;min-height:48px}
+  .android .proposal button{min-height:38px}
+}
+@media(max-height:340px) and (min-width:611px){
+  .android #greeting{grid-template-columns:62px minmax(0,1fr);column-gap:10px}
+  .android .portrait{width:62px;height:62px}
+  .android #greeting h2{font-size:20px}
+  .android #greeting p{font-size:11px;margin-top:2px}
+  .android .suggestion{font-size:11px;min-height:38px;padding:6px 9px}
+  .android .footnote{display:none}
+}
+/* Leave room for the conversation when the IME resizes a short window. */
+@media(max-height:235px){
+  .android .app{display:flex}
+  .android main{width:100%}
+  .android .rail,.android .footnote{display:none}
+  .android header{height:40px}
+  .android #input{max-height:48px}
+  .android #toast{bottom:6px}
+}
+@media(max-width:610px){
+  .android header{padding:0 6px;gap:4px}
+  .android h1{font-size:17px}
+  .android .head-actions{gap:0}
+  .android .footnote{font-size:10px}
+}
+@media(max-width:385px){
+  .android .connection{padding:4px}
+  .android #online{display:none}
+  .android .hero h2{font-size:30px}
+  .android .hero-content{padding:18px 14px}
+  .android .hero button{padding:0 10px}
+}

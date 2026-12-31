@@ -24,6 +24,17 @@ import java.util.function.Function;
  * live previews; a click on a card applies that skin immediately.
  */
 public class SkinsMenuScreen extends Screen {
+    private static java.util.function.Function<Screen, SkinsMenuScreen> factory = SkinsMenuScreen::new;
+
+    /** Registered by Orbit when both mods are installed. Skins still works on its own. */
+    public static void install(java.util.function.Function<Screen, SkinsMenuScreen> view) {
+        factory = view;
+    }
+
+    public static SkinsMenuScreen create(Screen parent) {
+        return factory.apply(parent);
+    }
+
     private static final Function<Identifier, RenderLayer> GUI_TEXTURE = RenderLayer::getGuiTextured;
     private static final Identifier VANILLA_APPLE = Identifier.of("minecraft", "textures/item/apple.png");
 

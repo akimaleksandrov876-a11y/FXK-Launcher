@@ -9,6 +9,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,8 +24,11 @@ public final class SkinsConfig {
     private static volatile SkinsConfig instance;
     private static volatile boolean loaded;
 
-    public int version = 1;
+    public int version = 2;
     public Map<String, String> active = new LinkedHashMap<>();
+    public Map<String, String> overrides = new LinkedHashMap<>();
+    public List<String> favorites = new ArrayList<>();
+    public String lastCategory = "talismans";
     public String theme = "theme_fxk";
     public boolean optimizerAutoApply = true;
     public List<String> customNames = new ArrayList<>();
@@ -59,7 +63,10 @@ public final class SkinsConfig {
                     if (parsed.theme != null) c.theme = parsed.theme;
                     c.optimizerAutoApply = parsed.optimizerAutoApply;
                     if (parsed.customNames != null) c.customNames = new ArrayList<>(parsed.customNames);
-                    if (parsed.version > 0) c.version = parsed.version;
+                    if (parsed.overrides != null) c.overrides = new LinkedHashMap<>(parsed.overrides);
+                    if (parsed.favorites != null) c.favorites = new ArrayList<>(parsed.favorites);
+                    if (parsed.lastCategory != null && SkinsRegistry.category(parsed.lastCategory) != null)
+                        c.lastCategory = parsed.lastCategory;
                 }
             } catch (Throwable ignored) {
                 // Corrupted config: fall back to defaults.
@@ -86,10 +93,13 @@ public final class SkinsConfig {
         try {
             Path path = configPath();
             if (path.getParent() != null) Files.createDirectories(path.getParent());
-            try (Writer w = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
+            Path temp = path.resolveSibling("fxkskins.json.tmp");
+            try (Writer w = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
                 GSON.toJson(c, w);
             }
-        } catch (Throwable ignored) {
+            Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.io.IOException e) {
+            org.slf4j.LoggerFactory.getLogger("fxkskins").warn("Cannot save FXK Skins", e);
         }
     }
 
@@ -101,6 +111,15 @@ public final class SkinsConfig {
     public void setActive(String category, String presetId) {
         if (presetId == null) presetId = "none";
         active.put(category, presetId);
+    }
+
+    /** Per-item overrides precede category presets, including explicit 'none'. */
+    public String resolve(String category, String vanillaItem) {
+        if (!overrides.isEmpty()) {
+            String choice = overrides.get(category + "/" + vanillaItem);
+            if (choice != null) return choice;
+        }
+        return active(category);
     }
 
     public void rememberCustom(String name) {

@@ -61,6 +61,14 @@
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustResize"/>
         <activity
+            android:name=".fxk.ParkActivity"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:configChanges="keyboardHidden|keyboard|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:screenOrientation="behind"
+            android:theme="@style/ParkTheme"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ImportControlActivity"
             android:configChanges="keyboard|keyboardHidden"
             android:exported="true"

@@ -65,7 +65,7 @@
   "itemGlowThickness": 0.02,
   "futureParticlesEnabled": false,
   "futureParticlesMode": "Пыльца",
-  "futureParticlesDensity": 180,
+  "futureParticlesDensity": 35,
   "futureParticlesSpeed": 0.45,
   "futureParticlesSize": 1.45,
   "totemPopAnimationEnabled": true,

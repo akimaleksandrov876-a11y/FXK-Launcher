@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>FXKlauncher · Orbit</title>
+  <link rel="icon" href="orbit.svg">
+  <link rel="stylesheet" href="park.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script defer src="assistant.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="mobile.js"></script>
+  <script defer src="ui.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <button class="brand" data-page="home" title="FXKlauncher"><img src="orbit.svg" alt=""><span>FXK<span>launcher</span></span></button>
+      <nav aria-label="Разделы">
+        <button data-page="home" title="Главная"><i data-icon="home"></i><span>Главная</span></button>
+        <button data-page="library" title="Сборка"><i data-icon="cube"></i><span>Сборка</span></button>
+        <button data-page="effects" title="Эффекты"><i data-icon="sliders"></i><span>Эффекты</span></button>
+        <button data-page="park" title="Парк"><i data-icon="spark"></i><span>Парк</span><small>AI</small></button>
+      </nav>
+      <div class="spacer"></div>
+      <button class="profile" data-page="library" title="Состав сборки"><i data-icon="layers"></i><span>FXK Visual<small>1.21.4 · Fabric</small></span></button>
+      <nav class="bottom-nav" aria-label="Приложение">
+        <button data-page="settings" title="Настройки"><i data-icon="settings"></i><span>Настройки</span></button>
+      </nav>
+    </aside>
+    <main>
+      <header>
+        <button id="back" class="iconbutton" title="Вернуться" aria-label="Вернуться" hidden><i data-icon="back"></i></button>
+        <h1 id="heading">Главная</h1>
+        <div class="head-actions">
+          <span id="fps"></span><span class="connection"><b class="dot"></b><span id="online">Подключение</span></span>
+          <button id="refresh" class="iconbutton" aria-label="Обновить подключение" title="Обновить подключение"><i data-icon="refresh"></i></button>
+          <button id="clear" class="iconbutton" aria-label="Очистить диалог" title="Очистить диалог" hidden><i data-icon="clear"></i></button>
+        </div>
+      </header>
+      <section id="home" class="page scroller" hidden>
+        <div class="hero">
+          <canvas id="valley" width="1400" height="530" aria-hidden="true"></canvas>
+          <div class="hero-content">
+            <div class="tag"><i data-icon="cube"></i>Minecraft Java <span>·</span> 1.21.4</div>
+            <h2>FXK Visual <span>Orbit</span></h2>
+            <p id="hero-caption">Fabric · FXKVisual 1.1.3</p>
+            <div class="buttons">
+              <button class="primary" id="play"><i data-icon="play"></i><span>Играть</span></button>
+              <button class="glass" data-page="library"><i data-icon="layers"></i>Моя сборка</button>
+            </div>
+          </div>
+        </div>
+        <button id="meet" data-page="park">
+          <canvas class="orb" width="180" height="180" aria-hidden="true"></canvas>
+          <span><strong>Парк <span class="chip">AI</span></strong><small>Подберу эффекты, помогу с настройками или просто поболтаю.</small></span>
+          <span class="ask">Начать диалог<i data-icon="arrow"></i></span>
+        </button>
+        <div class="row-title"><h2>Сцены</h2><button class="text-link" data-page="effects">Все эффекты<i data-icon="next"></i></button></div>
+        <div id="presets"></div>
+      </section>
+      <section id="park" class="page" hidden>
+        <div class="conversation">
+          <div class="scroller" id="chat">
+            <div id="greeting">
+              <div class="portrait"><canvas class="orb" width="340" height="340" aria-hidden="true"></canvas></div>
+              <h2>Я <em>Парк.</em> Чем помочь?</h2>
+              <p>Могу подобрать атмосферу для мира, объяснить настройки или помочь с идеей для постройки.</p>
+              <div id="suggestions"></div>
+            </div>
+            <div id="thread" role="log" aria-live="polite"></div>
+          </div>
+          <div class="composer">
+            <form id="form">
+              <button id="hints" type="button" class="iconbutton" title="Примеры запросов" aria-label="Примеры запросов"><i data-icon="spark"></i></button>
+              <textarea id="input" placeholder="Спроси Парка…" aria-label="Сообщение Парку" maxlength="640" rows="1"></textarea>
+              <button id="send" class="send" type="submit" aria-label="Отправить"><i data-icon="send"></i></button>
+            </form>
+            <div class="footnote"><button id="engine" data-page="settings" title="Настройки Парка"></button><span>Проверяй ответы ИИ</span></div>
+          </div>
+        </div>
+        <aside class="context scroller">
+          <div class="row-title"><h3>В игре</h3><button class="iconbutton" data-page="effects" title="Эффекты" aria-label="Перейти к эффектам"><i data-icon="sliders"></i></button></div>
+          <div id="summary"></div>
+          <button class="secondary undo" disabled><i data-icon="undo"></i>Отменить правку</button>
+          <div class="context-split"></div>
+          <h3>Попробуй</h3>
+          <div id="quick"></div>
+        </aside>
+      </section>
+      <section id="effects" class="page scroller" hidden>
+        <div class="row-title"><p>Изменения сразу появятся в игре.</p><button class="secondary undo" disabled><i data-icon="undo"></i>Отменить правку</button></div>
+        <div id="controls"></div>
+      </section>
+      <section id="library" class="page scroller" hidden>
+        <div class="panel version"><i data-icon="cube"></i><div><h2>FXK Visual Orbit</h2><p>Minecraft Java 1.21.4 · Fabric · Java 21</p></div><button id="open-folder" class="secondary native"><i data-icon="folder"></i>Папка игры</button></div>
+        <div class="row-title"><h2>Моды профиля</h2><small id="count"></small></div>
+        <div class="panel" id="mods"></div>
+        <p id="mobile-mods" hidden></p>
+        <div id="install-box" class="panel native">
+          <h3>Установка в профиль</h3>
+          <p id="destination"></p><div id="files"></div><p id="install-note"></p>
+          <div class="buttons"><button id="install" class="primary"><i data-icon="download"></i>Установить моды</button><button data-page="settings" class="secondary">Сменить профиль</button></div>
+        </div>
+      </section>
+      <section id="settings" class="page scroller" hidden>
+        <div class="panel native">
+          <h2>Профиль Minecraft</h2>
+          <div class="setting"><div><h3>Папка игры</h3><p id="game-path"></p></div><button class="secondary" id="chooseGame">Выбрать</button></div>
+          <div class="setting"><div><h3>Лаунчер Minecraft</h3><p id="launcher-path"></p></div><button class="secondary" id="chooseLauncher">Выбрать EXE</button></div>
+          <p>Кнопка «Играть» открывает выбранный лаунчер. В нём запусти профиль Fabric 1.21.4 с этой папкой игры. Вход в аккаунт остаётся в твоём лаунчере.</p>
+        </div>
+        <div class="panel">
+          <h2>Парк</h2><p id="model-details"></p>
+          <p>Парк получает только состояние доступных эффектов, FPS и тип игры. Текст ответа ИИ не исполняется. Изменения из чата требуют подтверждения. История хранится в памяти до завершения сеанса.</p>
+          <div id="model-buttons" hidden>
+            <div id="model-transfer">
+              <p id="model-state" role="status"></p>
+              <progress id="model-progress" aria-label="Загрузка модели"></progress>
+            </div>
+            <p class="error" id="model-error" role="alert" hidden></p>
+            <div class="buttons">
+              <button class="primary" id="download-model"></button>
+              <button class="secondary" id="pause-model">Приостановить</button>
+              <button class="secondary" id="remove-model"><i data-icon="clear"></i>Удалить</button>
+            </div>
+          </div>
+          <div class="setting"><div><h3>Анимации интерфейса</h3><p>Движение орбиты и плавные переходы.</p></div><button id="motion" class="switch" role="switch" aria-label="Анимации" aria-checked="true"></button></div>
+        </div>
+        <div class="panel native"><h2>FXKlauncher · Orbit</h2><p>Правый Shift → «Парк» или Ctrl+P в ClickGUI.</p><button id="quit" class="secondary">Завершить сеанс</button></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="confirm"><h2 id="title-dialog"></h2><p id="body-dialog"></p><div class="buttons"><button class="primary" id="yes">Подтвердить</button><button class="secondary" id="no">Отмена</button></div></dialog>
+</body>
+</html>

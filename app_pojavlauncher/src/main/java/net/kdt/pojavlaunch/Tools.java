@@ -142,7 +142,8 @@ public final class Tools {
 
 
     private static File getPojavStorageRoot(Context ctx) {
-        if(SDK_INT >= 29) {
+        // The preview must never update the primary launcher's worlds or mods on legacy Android.
+        if(SDK_INT >= 29 || "orbitPreview".equals(BuildConfig.BUILD_TYPE)) {
             return ctx.getExternalFilesDir(null);
         }else{
             return new File(Environment.getExternalStorageDirectory(),"games/FXKLauncher");

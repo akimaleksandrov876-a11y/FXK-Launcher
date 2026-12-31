@@ -16,14 +16,14 @@ fullscreen:true
 gamma:1.0
 graphicsMode:0
 guiScale:2
-maxFps:260
+maxFps:60
 inactivityFpsLimit:"afk"
 mipmapLevels:0
 narrator:0
 particles:2
 reducedDebugInfo:false
 renderClouds:"false"
-renderDistance:8
+renderDistance:6
 simulationDistance:5
 screenEffectScale:0.0
 soundDevice:""

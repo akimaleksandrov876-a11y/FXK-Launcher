@@ -11,8 +11,14 @@
             android:summary="@string/fxk_pref_appearance_theme_desc"
             android:entries="@array/fxk_theme_entries"
             android:entryValues="@array/fxk_theme_values"
-            android:defaultValue="purple"
+            android:defaultValue="new_year"
             app:useSimpleSummaryProvider="true" />
+
+        <androidx.preference.SwitchPreferenceCompat
+            android:key="fxk_snowfall"
+            android:title="@string/fxk_snowfall"
+            android:summary="@string/fxk_snowfall_summary"
+            android:defaultValue="true" />
 
         <androidx.preference.ListPreference
             android:key="fxk_background"

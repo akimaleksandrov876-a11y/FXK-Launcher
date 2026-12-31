@@ -85,12 +85,12 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onSharedPreferenceChanged(SharedPreferences p, String s) {
         if (s == null) return;
         LauncherPreferences.loadPreferences(getContext());
-        if (FxkThemeManager.PREF_THEME.equals(s)
-                || FxkThemeManager.PREF_BACKGROUND.equals(s)
+        if (FxkThemeManager.PREF_BACKGROUND.equals(s)
                 || FxkThemeManager.PREF_BG_DIM.equals(s)) {
             View root = getView();
             if (root != null) FxkThemeManager.applyToPreferenceRoot(root);
-        } else if (FxkLocaleManager.PREF_LANGUAGE.equals(s) || "force_english".equals(s)) {
+        } else if (FxkThemeManager.PREF_THEME.equals(s) || FxkLocaleManager.PREF_LANGUAGE.equals(s)
+                || "force_english".equals(s)) {
             final Activity activity = getActivity();
             final View root = getView();
             if (activity != null) {

@@ -19,6 +19,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Keep;
@@ -149,7 +150,6 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     @SuppressLint("ClickableViewAccessibility")
     private void init(){
         // Set visual properties
-        setBackgroundColor(getResources().getColor(R.color.background_status_bar));
         mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
         mLoginBarPaint.setStrokeWidth(getResources().getDimensionPixelOffset(R.dimen._2sdp));
 
@@ -182,7 +182,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if(mLoginBarWidth == -1) mLoginBarWidth = getWidth(); // Initial draw
+        if (mLoginBarWidth < 0 || isLoginDone()) return;
 
         float bottom = getHeight() - mLoginBarPaint.getStrokeWidth()/2;
         canvas.drawLine(0, bottom, mLoginBarWidth, bottom, mLoginBarPaint);
@@ -329,6 +329,14 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
         mSelectecAccount = selectedAccount;
         setImageFromSelectedAccount();
+        if (getSelectedView() != null) bindAccountType(getSelectedView());
+    }
+
+    private void bindAccountType(View item) {
+        TextView type = item.findViewById(R.id.fxk_account_type);
+        type.setVisibility(mSelectecAccount == null ? GONE : VISIBLE);
+        type.setText(mSelectecAccount != null && mSelectecAccount.isMicrosoft
+                ? R.string.fxk_account_type : R.string.fxk_account_type_offline);
     }
 
     @Deprecated()
@@ -371,6 +379,8 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
             ExtendedTextView textview = convertView.findViewById(R.id.account_item);
             ImageView deleteButton = convertView.findViewById(R.id.delete_account_button);
+            convertView.findViewById(R.id.fxk_account_arrow).setVisibility(GONE);
+            convertView.findViewById(R.id.fxk_account_type).setVisibility(GONE);
             textview.setText(super.getItem(position));
 
             // Handle the "Add account section"
@@ -381,8 +391,9 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             else {
                 String username = super.getItem(position);
                 Drawable accountHead = mImageCache.get(username);
-                if (accountHead == null){
-                    accountHead = new BitmapDrawable(parent.getResources(), MinecraftAccount.getSkinFace(username));
+                if (!mImageCache.containsKey(username)) {
+                    Bitmap face = MinecraftAccount.getSkinFace(username);
+                    if (face != null) accountHead = new BitmapDrawable(parent.getResources(), face);
                     mImageCache.put(username, accountHead);
                 }
                 textview.setCompoundDrawables(accountHead, null, null, null);
@@ -402,6 +413,8 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         public View getView(int position, View convertView, @NonNull ViewGroup parent) {
             View view = getDropDownView(position, convertView, parent);
             view.findViewById(R.id.delete_account_button).setVisibility(View.GONE);
+            view.findViewById(R.id.fxk_account_arrow).setVisibility(VISIBLE);
+            if (position > 0) bindAccountType(view);
             return view;
         }
 

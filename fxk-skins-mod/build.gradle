@@ -29,10 +29,17 @@ dependencies {
 }
 
 processResources {
+    filteringCharset = 'UTF-8'
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {
         expand 'version': project.version
     }
+}
+
+tasks.withType(Jar).configureEach {
+    metadataCharset = 'UTF-8'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -43,4 +50,10 @@ tasks.withType(JavaCompile).configureEach {
 java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.register('installLauncher', Copy) {
+    dependsOn check
+    from remapJar
+    into '../app_pojavlauncher/src/main/assets/fxk/content/mods'
 }

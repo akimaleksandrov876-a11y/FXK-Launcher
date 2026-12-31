@@ -9,6 +9,8 @@ import android.content.Intent;
 import net.kdt.pojavlaunch.MainActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.fxk.FxkContent;
+import net.kdt.pojavlaunch.fxk.ParkActivity;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutorTask;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
@@ -26,6 +28,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
 
     private Intent createGameStartIntent(Context context) {
         Intent mainIntent = new Intent(context, MainActivity.class);
+        ParkActivity.attachHistory(mainIntent, FxkContent.getGameDir());
         mainIntent.putExtra(INTENT_MINECRAFT_VERSION, mNormalizedVersionid);
         mainIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return mainIntent;

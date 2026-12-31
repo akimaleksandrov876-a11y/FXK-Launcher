@@ -2,14 +2,14 @@
 <resources>
     <!-- PC-style FXK Visuals launcher UI -->
     <string name="fxk_play">Play</string>
-    <string name="fxk_welcome">Welcome back, %1$s.</string>
-    <string name="fxk_dev_tg">dev tg: @MyLoveWonhee</string>
+    <string name="fxk_park">Park</string>
+    <string name="fxk_park_web_error">Could not open Park. Update Android System WebView and try again.</string>
+    <string name="fxk_dev_tg">Developer on Telegram: @MyLoveWonhee</string>
     <string name="fxk_lang">EN</string>
     <string name="fxk_account_type">Microsoft</string>
     <string name="fxk_account_type_offline">Offline</string>
 
     <string name="fxk_sidebar_title">FXK Visuals</string>
-    <string name="fxk_sidebar_subtitle">launcher</string>
     <string name="fxk_nav_home">Home</string>
     <string name="fxk_nav_mods">Mods</string>
     <string name="fxk_nav_resources">Resource packs</string>
@@ -17,26 +17,28 @@
     <string name="fxk_nav_builds">Builds</string>
     <string name="fxk_nav_skins">Skins</string>
     <string name="fxk_open_game_folder">Open game folder</string>
+    <string name="fxk_folder">Folder</string>
     <string name="fxk_settings">Settings</string>
-    <string name="fxk_footer_stats">1.21.4 · Mods: 24/24 · 172.2 MB</string>
     <string name="fxk_footer_stats_format">%1$s · %2$d/%3$d · %4$s</string>
 
-    <string name="fxk_hero_label">YOUR BUILD</string>
+    <string name="fxk_new_year_1">Happy</string>
+    <string name="fxk_new_year_2">New Year!</string>
+    <string name="fxk_snowfall">Falling snow</string>
+    <string name="fxk_snowfall_summary">Snowflakes on the launcher home screen. Works with any theme.</string>
+    <string name="fxk_snow_on">Turn on snow</string>
+    <string name="fxk_snow_off">Turn off snow</string>
     <string name="fxk_hero_title_1">More than</string>
     <string name="fxk_hero_title_2">Minecraft.</string>
-    <string name="fxk_hero_subtitle">Your build is ready.</string>
-    <string name="fxk_memory_label">MEMORY</string>
+    <string name="fxk_memory_label">Memory</string>
     <string name="fxk_memory_value">%1$s GB</string>
-    <string name="fxk_account_hint">This nick is used for the offline profile.</string>
-    <string name="fxk_version_label">VERSION</string>
+    <string name="fxk_build_title">Minecraft %1$s</string>
+    <string name="fxk_build_info">Build details</string>
     <string name="fxk_version_name">1.21.4 Minecraft | FXK Visuals Fabric</string>
-    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 24 mods</string>
+    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 25 mods</string>
     <string name="fxk_renderer_label">Renderer: %1$s</string>
 
-    <string name="fxk_bottom_brand">FXK Visuals</string>
-    <string name="fxk_bottom_chip">Minecraft 1.21.4 · Fabric</string>
     <string name="fxk_status_ready">Ready to launch</string>
-    <string name="fxk_status_ready_download">Ready · FXKVisual downloads on Play</string>
+    <string name="fxk_status_ready_download">FXKVisual downloads on Play</string>
     <string name="fxk_status_preparing">Preparing build…</string>
     <string name="fxk_status_unpacking">Unpacking build… %1$d%%</string>
     <string name="fxk_status_error">Build preparation failed: %1$s</string>
@@ -85,7 +87,7 @@
     <string name="fxk_install_busy">Another installation is already running, please wait…</string>
     <string name="fxk_modpack_installed">Modpack %1$s saved as %2$s, downloaded %3$d mods</string>
 
-    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nMods: 25 (24 bundled + FXKVisual)\nMods conflicting with each other or unsupported on Android were removed.\nConfigs, resource packs and shaders are unpacked from the PC launcher.\nFXKVisual downloads automatically on the first Play press.\nFXKSync (bundled): cosmetics, animations and the FXK badge are shared with other FXK users on the same server.\nFXK Skins (bundled): Right Shift menu with skins for talismans, armor, swords, mace/trident, items, sky, grass, fire, HUD, themes, pixel studio and optimizer.\nDefault memory: 6 GB. Resolution: 100%.</string>
+    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nMods: 26 (25 bundled + FXKVisual)\nFXKVisual downloads the first time you press Play.\nFXK Orbit: tap «визуалы» or press Right Shift. Star modules and toggle them in the Orbit menu.\nPark: open from Home, ClickGUI or the in-game drawer. Download the optional chat model in Park settings.\nFXK Skins: tap «визуалы» again. Without FXKVisual it opens Skins directly.\nSkin Deep: tap Deep on the default layout in a private singleplayer world.\nFXK Sync: other FXK players on your server can see supported cosmetics, animations and the FXK badge.\nMemory and resolution are set for your device on first install.</string>
     <string name="fxk_builds_downloaded">Downloaded modpacks: %1$d</string>
     <string name="fxk_skins_details">Current account: %1$s\nType: offline profile (Microsoft accounts can be added from the top menu).\n\nCustomSkinLoader is installed and configured from the PC build.\nSkins folder: %2$s</string>
     <string name="fxk_skins_account">Current account: %1$s</string>
@@ -116,9 +118,9 @@
 
     <string name="fxk_pref_appearance_category">Appearance</string>
     <string name="fxk_pref_appearance_title">Themes, background &amp; language</string>
-    <string name="fxk_pref_appearance_summary">PC FXK Visuals themes, launcher background, custom image and interface language</string>
+    <string name="fxk_pref_appearance_summary">Launcher theme, snowfall, wallpaper and language</string>
     <string name="fxk_pref_appearance_theme_title">Launcher theme</string>
-    <string name="fxk_pref_appearance_theme_desc">Accent palette of the PC FXK Visuals launcher</string>
+    <string name="fxk_pref_appearance_theme_desc">Launcher colors and home screen artwork</string>
     <string name="fxk_pref_appearance_bg_title">Launcher background</string>
     <string name="fxk_pref_appearance_bg_desc">Background of the main screen and hero card</string>
     <string name="fxk_pref_appearance_custom_bg_title">Custom background image</string>

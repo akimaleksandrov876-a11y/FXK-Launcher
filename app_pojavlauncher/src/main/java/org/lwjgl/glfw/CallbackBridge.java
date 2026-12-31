@@ -115,6 +115,11 @@ public class CallbackBridge {
     }
 
     // Called from JRE side
+    @Keep
+    public static void openPark() {
+        MainActivity.openParkFromGame();
+    }
+
     @SuppressWarnings("unused")
     @Keep
     public static @Nullable String accessAndroidClipboard(int type, String copy) {

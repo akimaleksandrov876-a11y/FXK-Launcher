@@ -144,6 +144,21 @@ jobs:
       - name: Update language list
         run: bash scripts/languagelist_updater.sh
 
+      - name: Build FXK Skins and verify FXK Orbit for the launcher and desktop (JDK 21)
+        run: |
+          set -euo pipefail
+          gradle -p fxk-skins-mod build installLauncher --no-daemon --stacktrace
+          gradle -p fxk-orbit-mod build installLauncher visualJar --no-daemon --stacktrace
+          mkdir -p out
+          cp fxk-orbit-mod/build/visual/FXKVisual-1.1.3.jar out/
+          cp fxk-orbit-mod/build/distribution/FXKVisual-1.1.3-Orbit.jar out/
+          cp fxk-orbit-mod/build/libs/fxkorbit-1.0.0.jar out/
+          cd out
+          unzip -p FXKVisual-1.1.3-Orbit.jar META-INF/jars/fxkorbit-1.0.0.jar | cmp - fxkorbit-1.0.0.jar
+          for jar in *.jar; do
+            sha256sum "$jar" > "$jar.sha256"
+          done
+
       - name: Build JRE helper JARs (JDK 21 + auto-detected JDK 8 toolchain)
         run: gradle :jre_lwjgl3glfw:build --no-daemon --stacktrace
 
@@ -153,24 +168,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Assemble FXKVisual release asset
-        run: |
-          set -euo pipefail
-          gradle :app_pojavlauncher:assembleFxkVisual --no-daemon --stacktrace
-          mkdir -p out
-          test -s app_pojavlauncher/build/fxkvisual/FXKVisual-1.1.3.jar
-          cp app_pojavlauncher/build/fxkvisual/FXKVisual-1.1.3.jar out/FXKVisual-1.1.3.jar
-          cd out
-          sha256sum FXKVisual-1.1.3.jar > FXKVisual-1.1.3.jar.sha256
-          ls -lh
-
       - name: Build FXK Launcher release APK
         run: |
           set -euo pipefail
           gradle :app_pojavlauncher:assembleRelease --no-daemon --stacktrace
-          mkdir -p out
           APK="$(find app_pojavlauncher/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
           test -n "$APK"
+          unzip -p "$APK" assets/fxk/content/mods/fxkorbit-1.0.0.jar | cmp - out/fxkorbit-1.0.0.jar
+          unzip -p "$APK" assets/fxk/content/mods/fxkskins-1.0.0.jar | cmp - fxk-skins-mod/build/libs/fxkskins-1.0.0.jar
+          for file in fxk-park/web/*; do
+            unzip -p "$APK" "assets/park/${file##*/}" | cmp - "$file"
+          done
+          unzip -tq "$APK" assets/park/inter_regular.ttf assets/park/inter_semibold.ttf \
+            lib/arm64-v8a/libfxk-completion.so lib/arm64-v8a/libllama-completion-impl.so
           cp "$APK" out/FXK-Launcher-release.apk
           cd out
           sha256sum FXK-Launcher-release.apk > FXK-Launcher-release.apk.sha256
@@ -184,15 +194,11 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs out/FXK-Launcher-release.apk
 
-      - name: Upload APK artifact
+      - name: Upload launcher, desktop mods and checksums
         uses: actions/upload-artifact@v4
         with:
           name: FXK-Launcher-release
-          path: |
-            out/FXK-Launcher-release.apk
-            out/FXK-Launcher-release.apk.sha256
-            out/FXKVisual-1.1.3.jar
-            out/FXKVisual-1.1.3.jar.sha256
+          path: out/
           if-no-files-found: error
 
       - name: Publish / update GitHub Release
@@ -200,35 +206,42 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: fxk-latest
-          name: FXK Launcher — latest APK
+          name: FXK Launcher и FXKVisual Orbit
           body: |
             ## FXK Launcher — PC-сборка FXK Visuals на Android
 
-            Скачай **FXK-Launcher-release.apk** ниже и установи на телефон.
+            **Android:** установи `FXK-Launcher-release.apk`. FXK Orbit уже внутри. Открой ClickGUI кнопкой «визуалы» или правым Shift. Пометь любимые модули звёздочкой и нажми «Орбита» или пробел.
+
+            **Парк на Android:** нажми «Парк» рядом с «Играть» внизу лаунчера, в боковом меню игры или в одном из двух ClickGUI (`Ctrl+P`). В чате можно спросить «Как сделать факел?» или в игре с FXKVisual и Orbit написать «Включи снег на 60%». Проверь изменения и нажми «Применить». В разделе «Эффекты» настройки меняются сразу. Последнюю правку можно отменить.
+
+            Справка и команды работают без модели. Для свободного диалога в настройках Парка можно скачать Qwen3 0.6B (610 МиБ, Android 9+ ARM64). После загрузки модель отвечает локально. Для интерфейса нужен актуальный Android System WebView.
+
+            **ПК (Minecraft 1.21.4, Fabric API, Java 21):** положи `FXKVisual-1.1.3-Orbit.jar` в папку `mods`. Если там уже есть `FXKVisual-1.1.3.jar`, оставь его и добавь только `fxkorbit-1.0.0.jar`. Выбери один из этих вариантов, чтобы не дублировать моды.
 
             - Package: `com.fxk.launcher`
             - Architecture: arm64-v8a
             - Только горизонтальный режим, PC-интерфейс FXK Visuals
             - Одна сборка: `1.21.4 Minecraft | FXK Visuals Fabric` (Fabric Loader 0.20.1, Java 21)
-            - 23 мода из PC-лаунчера внутри APK вместе с конфигами, ресурспаками, шейдерами и настройками
+            - 25 модов внутри APK, включая FXK Orbit, FXK Skins и FXK Sync, а также настройки, ресурспаки и шейдеры
             - Конфликтующие и не подходящие для телефона моды (async, c2me, iris, krypton, zakoopt, dynamic-fps, enhancedblockentities, cwb), а также Sodium и связанные с ним моды (sodium, sodium-extra, reeses-sodium-options) удалены из сборки
             - **FXK Sync (`fxksync-1.0.0.jar`)** встроен в сборку: косметика и анимации FXKVisual видны другим пользователям FXK на том же сервере, а возле ника отображается значок FXK (Tab и над головой). Работает через публичные MQTT-брокеры, настройки — `config/fxksync.json`; не блокирует запуск без интернета или без FXKVisual
             - **FXKVisual-1.1.3.jar** (147 МБ) больше не раздувает APK: лаунчер сам скачивает его из этого релиза при первом нажатии «Играть» (файл прикреплён к релизу рядом с APK, проверяется SHA-256). Без интернета или при ошибке загрузки игра всё равно запускается — без FXKVisual
             - Запуск без интернета после первой загрузки игры; управление по умолчанию обновлено (новый `default.json`)
             - Каталог **Modrinth** прямо в разделах «Моды», «Ресурспаки», «Шейдеры» и «Сборки» (моды для Fabric 1.21.4, зависимости подтягиваются автоматически)
             - Вкладка «Скины»: установка своего скина из **PNG** или по нику с **Ely.by** (через CustomSkinLoader LocalSkin)
-            - Настройки внешнего вида: **темы** (FXK Purple как в PC-версии, Neon Rose, Ocean, Emerald, Sunset, Graphite), **фон лаунчера** (Hero, Aurora, Nebula, Midnight и своё изображение), **язык интерфейса** как на ПК
+            - **Новый год** — тема по умолчанию с зимним домиком, ёлкой и падающим снегом. Нажми снежинку рядом с языком, чтобы выключить или включить снег на главной странице.
+            - **Настройки → Темы, фон и язык:** доступны также FXK Purple, Neon Rose, Ocean Blue, Изумруд, Закат и Графит. Фон можно подобрать по теме или выбрать «Зимний домик», FXK Hero, «Аврору», «Туманность», «Полночь» или своё изображение. Выбор сохраняется при обновлении.
             - Кликабельная ссылка на Telegram разработчика: **t.me/MyLoveWonhee**
             - Управление модами (включить/отключить/удалить), удаление ресурспаков/шейдеров/модпаков, просмотр и отправка crash-лога, проверка обновлений лаунчера, докачка FXKVisual после обрыва связи
-            - По умолчанию: 6 ГБ ОЗУ, 100% разрешения, офлайн-ник `steve`, G1GC, авто-рендер (LTW/ANGLE или GL4ES)
+            - При первой настройке лаунчер подбирает память для Minecraft (1536–6144 МиБ) и масштаб разрешения (50–100%) по ОЗУ и размеру экрана. При обновлении остаются выбранные значения, а отключённые моды остаются выключенными
+            - По умолчанию: офлайн-ник `steve`, G1GC, автоматический выбор рендера (LTW/ANGLE или GL4ES), дальность прорисовки 6 чанков, симуляции 5 чанков, лимит 60 FPS
             - Иконка приложения из PC-лаунчера
 
             Build: `${{ github.run_number }}` from `${{ github.sha }}`
           files: |
             out/FXK-Launcher-release.apk
-            out/FXK-Launcher-release.apk.sha256
-            out/FXKVisual-1.1.3.jar
-            out/FXKVisual-1.1.3.jar.sha256
+            out/*.jar
+            out/*.sha256
           overwrite_files: true
           make_latest: true
         env:

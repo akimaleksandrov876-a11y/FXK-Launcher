@@ -1,0 +1,63 @@
+// Applied by :app_pojavlauncher. The APK carries the signed CPU program and the
+// shared UI. Only the optional, fixed-version GGUF is downloaded on a phone.
+def park = rootProject.file('fxk-park')
+def stage = layout.buildDirectory.dir('generated/park').get().asFile
+def archiveName = 'llama-b13844-bin-android-arm64.tar.gz'
+def archive = new File(gradle.gradleUserHomeDir, "caches/fxk-park/$archiveName")
+def digest = 'edda2a19e19d8d3c7a63152d4e03c2e0f6e581de38667c437218211083c605a9'
+def verifyArchive = { File file ->
+    if (file.length() != 89470921L) return false
+    def hash = java.security.MessageDigest.getInstance('SHA-256')
+    file.withInputStream { it.eachByte(65536) { b, count -> hash.update(b, 0, count) } }
+    hash.digest().encodeHex().toString() == digest
+}
+
+def runtime = tasks.register('prepareParkRuntime') {
+    outputs.file(archive)
+    inputs.property('sha256', digest)
+    doLast {
+        if (verifyArchive(archive)) return
+        if (gradle.startParameter.offline) throw new GradleException("Missing or invalid: $archive. Build online once.")
+        archive.parentFile.mkdirs()
+        File part = File.createTempFile('llama-', '.part', archive.parentFile)
+        try {
+            def url = new URL("https://github.com/ggml-org/llama.cpp/releases/download/b13844/$archiveName")
+            url.withInputStream(connectTimeout: 20000, readTimeout: 60000) { input -> part.withOutputStream { it << input } }
+            if (!verifyArchive(part)) throw new GradleException('Unexpected llama.cpp Android archive')
+            java.nio.file.Files.move(part.toPath(), archive.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally { part.delete() }
+    }
+}
+
+def libraries = tasks.register('parkNativeLibraries', Sync) {
+    dependsOn runtime
+    into new File(stage, 'jniLibs')
+    // Keep ARMv8.0 as a fallback. ggml chooses a supported CPU variant at runtime.
+    // No server, GPU, downloader or RPC backends. AGP strips the debug sections.
+    from({ tarTree(resources.gzip(archive)) }) {
+        include '*/llama-completion', '*/libllama-completion-impl.so', '*/libllama-common.so',
+                '*/libllama.so', '*/libggml.so', '*/libggml-base.so', '*/libggml-cpu-android_armv*.so'
+        eachFile { path = 'arm64-v8a/' + (name == 'llama-completion' ? 'libfxk-completion.so' : name) }
+        includeEmptyDirs = false
+    }
+}
+
+def webTask = tasks.register('parkWebAssets', Sync) {
+    dependsOn 'assembleFxkVisual'
+    into new File(stage, 'assets/park')
+    from(new File(park, 'web'))
+    from(new File(park, 'licenses')) { into 'licenses' }
+    from({ zipTree(layout.buildDirectory.file('fxkvisual/FXKVisual-1.1.3.jar').get().asFile) }) {
+        include 'assets/fxkclickgui/font/inter_regular.ttf', 'assets/fxkclickgui/font/inter_semibold.ttf',
+                'assets/fxkclickgui/font/ofl-inter.txt'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+}
+
+android.sourceSets.main {
+    java.srcDirs new File(park, 'shared'), new File(park, 'android')
+    assets.srcDir new File(stage, 'assets')
+    jniLibs.srcDir new File(stage, 'jniLibs')
+}
+tasks.named('preBuild') { dependsOn libraries, webTask }

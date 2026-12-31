@@ -11,15 +11,23 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
+import androidx.appcompat.widget.TooltipCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.preference.PreferenceManager;
 
 import net.kdt.pojavlaunch.R;
@@ -34,6 +42,7 @@ public final class FxkThemeManager {
     public static final String PREF_THEME = "fxk_theme";
     public static final String PREF_BACKGROUND = "fxk_background";
     public static final String PREF_BG_DIM = "fxk_bg_dim";
+    public static final String PREF_SNOWFALL = "fxk_snowfall";
     public static final String CUSTOM_BG_FILE = "fxk_background_custom.img";
 
     public static final class ThemePalette {
@@ -60,6 +69,10 @@ public final class FxkThemeManager {
         }
     }
 
+    private static final ThemePalette NEW_YEAR = new ThemePalette("new_year",
+            0xFF081326, 0xFF0D1D36, 0xFF122A45,
+            0xFF57D5FA, 0xFF99F1FF, 0xFF559FFF,
+            0xFF8EF5E1, 0xFF5ACFFF, 0xFFBDCEE4);
     private static final ThemePalette PURPLE = new ThemePalette("purple",
             0xFF07050D, 0xFF10081C, 0xFF1C0E2D,
             0xFFEC4899, 0xFFF0ABFC, 0xFFA855F7,
@@ -96,7 +109,11 @@ public final class FxkThemeManager {
     }
 
     public static String getSavedThemeId(Context context) {
-        return prefs(context).getString(PREF_THEME, "purple");
+        return prefs(context).getString(PREF_THEME, NEW_YEAR.id);
+    }
+
+    public static boolean isNewYear(Context context) {
+        return NEW_YEAR.id.equals(getSavedThemeId(context));
     }
 
     public static String getSavedBackgroundId(Context context) {
@@ -110,6 +127,7 @@ public final class FxkThemeManager {
 
     public static ThemePalette getTheme(Context context) {
         String id = getSavedThemeId(context);
+        if (NEW_YEAR.id.equals(id)) return NEW_YEAR;
         if ("rose".equals(id)) return ROSE;
         if ("ocean".equals(id)) return OCEAN;
         if ("emerald".equals(id)) return EMERALD;
@@ -189,34 +207,34 @@ public final class FxkThemeManager {
 
     private static GradientDrawable cardGradient(Context context, ThemePalette t) {
         GradientDrawable drawable = gradient(GradientDrawable.Orientation.TL_BR, new int[]{
-                withAlpha(blend(t.bgGlow, t.accentAlt, 0.30f), 0xD9),
-                withAlpha(blend(t.bgMid, t.accentAlt, 0.12f), 0xB8),
-                withAlpha(t.bgDeep, 0xA6)
+                withAlpha(blend(t.bgGlow, t.accentAlt, 0.08f), 0xF5),
+                withAlpha(t.bgMid, 0xED)
         });
         drawable.setCornerRadius(dp(context, 18));
-        drawable.setStroke(dp(context, 1), 0x33FFFFFF);
+        drawable.setStroke(dp(context, 1), 0x19FFFFFF);
         return drawable;
     }
 
-    private static GradientDrawable sidebarBackground(Context context, ThemePalette t) {
-        GradientDrawable drawable = gradient(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{
-                withAlpha(t.bgDeep, 0xE6), withAlpha(t.bgMid, 0xB3)
+    private static GradientDrawable sidebarBackground(ThemePalette t) {
+        return gradient(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{
+                withAlpha(t.bgDeep, 0xFA), withAlpha(blend(t.bgDeep, t.bgMid, .6f), 0xF5)
         });
-        drawable.setStroke(dp(context, 1), withAlpha(t.accentSoft, 0x1F));
-        return drawable;
     }
 
     public static GradientDrawable createNavActive(Context context) {
         ThemePalette t = getTheme(context);
         GradientDrawable drawable = gradient(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{
-                withAlpha(t.accent, 0x59), withAlpha(t.accentAlt, 0x44)
+                withAlpha(t.accent, 0x35), withAlpha(t.accentAlt, 0x28)
         });
         drawable.setCornerRadius(dp(context, 11));
-        drawable.setStroke(dp(context, 1), withAlpha(t.playStart, 0x66));
         return drawable;
     }
 
-    public static GradientDrawable createRowBackground(Context context, boolean clickable, boolean accent) {
+    private static Drawable ripple(ThemePalette t, Drawable surface) {
+        return new RippleDrawable(ColorStateList.valueOf(withAlpha(t.accentSoft, 0x38)), surface, null);
+    }
+
+    public static Drawable createRowBackground(Context context, boolean clickable, boolean accent) {
         ThemePalette t = getTheme(context);
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
@@ -228,11 +246,10 @@ public final class FxkThemeManager {
             drawable.setColor(0x12FFFFFF);
             drawable.setStroke(dp(context, 1), 0x14FFFFFF);
         }
-        return drawable;
+        return clickable ? ripple(t, drawable) : drawable;
     }
 
     private static GradientDrawable playButtonDrawable(Context context, int start, int end) {
-        ThemePalette t = getTheme(context);
         GradientDrawable drawable = gradient(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{start, end});
         drawable.setCornerRadius(dp(context, 12));
         return drawable;
@@ -241,7 +258,7 @@ public final class FxkThemeManager {
     public static Drawable createPlayButtonBackground(Context context) {
         ThemePalette t = getTheme(context);
         StateListDrawable stateList = new StateListDrawable();
-        GradientDrawable disabled = roundedSolid(withAlpha(t.accent, 0x3A), 12, context);
+        GradientDrawable disabled = roundedSolid(blend(t.bgMid, t.accentSoft, .32f), 12, context);
         stateList.addState(new int[]{-android.R.attr.state_enabled}, disabled);
         GradientDrawable pressed = playButtonDrawable(context, darken(t.playStart, 0.22f), darken(t.playEnd, 0.30f));
         stateList.addState(new int[]{android.R.attr.state_pressed}, pressed);
@@ -250,33 +267,40 @@ public final class FxkThemeManager {
     }
 
     public static void applyActivityBackground(Activity activity) {
+        ThemePalette t = getTheme(activity);
+        activity.getWindow().setStatusBarColor(t.bgDeep);
+        activity.getWindow().setNavigationBarColor(t.bgDeep);
         View content = activity.findViewById(android.R.id.content);
         if (content != null) content.setBackground(rootGradient(activity));
         View launcherRoot = activity.findViewById(R.id.launcher_root);
         if (launcherRoot != null) launcherRoot.setBackground(rootGradient(activity));
+        android.widget.Spinner account = activity.findViewById(R.id.account_spinner);
+        if (account != null) {
+            account.setBackground(new InsetDrawable(ripple(t, roundedSolid(0x0EFFFFFF, 11, activity)),
+                    0, dp(activity, 3), 0, dp(activity, 3)));
+            account.setPopupBackgroundDrawable(roundedSolid(t.bgGlow, 12, activity));
+        }
+        ImageView settings = activity.findViewById(R.id.setting_button);
+        if (settings != null) settings.setImageTintList(ColorStateList.valueOf(t.textMuted));
     }
 
-    /** Root background: custom image (optionally dimmed) or the selected theme/background gradient. */
-    private static Drawable createRootBackground(Context context) {
-        String bg = getSavedBackgroundId(context);
-        if ("custom".equals(bg) && hasCustomBackground(context)) {
-            Bitmap bitmap = decodeCustomBackground(getCustomBackgroundFile(context));
-            if (bitmap != null) {
-                BitmapDrawable bitmapDrawable = new BitmapDrawable(context.getResources(), bitmap);
-                bitmapDrawable.setGravity(Gravity.FILL);
-                if (isDimEnabled(context)) {
-                    return new LayerDrawable(new Drawable[]{bitmapDrawable, new ColorDrawable(0x99000000)});
-                }
-                return bitmapDrawable;
-            }
-        }
-        return rootGradient(context);
+    private static Bitmap customBackground(Context context, String background) {
+        return "custom".equals(background) && hasCustomBackground(context)
+                ? decodeCustomBackground(getCustomBackgroundFile(context)) : null;
+    }
+
+    private static Drawable createRootBackground(Context context, Bitmap bitmap) {
+        if (bitmap == null) return rootGradient(context);
+        BitmapDrawable image = new BitmapDrawable(context.getResources(), bitmap);
+        image.setGravity(Gravity.FILL);
+        if (!isDimEnabled(context)) return image;
+        return new LayerDrawable(new Drawable[]{image, new ColorDrawable(0x99000000)});
     }
 
     public static void applyToPreferenceRoot(View root) {
         if (root == null) return;
         Context context = root.getContext();
-        root.setBackground(createRootBackground(context));
+        root.setBackground(createRootBackground(context, customBackground(context, getSavedBackgroundId(context))));
         remapTextColors(root, getTheme(context));
     }
 
@@ -311,86 +335,86 @@ public final class FxkThemeManager {
         return null;
     }
 
-    /** Applies the current palette and background to the main menu view tree. */
+    public static void toggleSnow(View root) {
+        SharedPreferences preferences = prefs(root.getContext());
+        boolean enabled = !preferences.getBoolean(PREF_SNOWFALL, true);
+        preferences.edit().putBoolean(PREF_SNOWFALL, enabled).apply();
+        applySnow(root, getTheme(root.getContext()), enabled);
+    }
+
+    private static void applySnow(View root, ThemePalette t, boolean enabled) {
+        Context context = root.getContext();
+        root.findViewById(R.id.fxk_snowfall).setVisibility(enabled ? View.VISIBLE : View.GONE);
+        ImageView toggle = root.findViewById(R.id.fxk_snow_toggle);
+        toggle.setSelected(enabled);
+        int inset = dp(context, 5);
+        toggle.setBackground(new InsetDrawable(ripple(t, roundedSolid(
+                enabled ? withAlpha(t.accent, 0x28) : 0x0EFFFFFF, 12, context)), inset));
+        toggle.setImageTintList(ColorStateList.valueOf(enabled ? t.accentSoft : t.textMuted));
+        toggle.setContentDescription(context.getString(enabled ? R.string.fxk_snow_off : R.string.fxk_snow_on));
+        TooltipCompat.setTooltipText(toggle, toggle.getContentDescription());
+    }
+
+    private static void applyArtwork(View root, ThemePalette t, String background, Bitmap custom) {
+        Context context = root.getContext();
+        boolean festive = t == NEW_YEAR;
+        ImageView logo = root.findViewById(R.id.fxk_brand_icon);
+        logo.setImageResource(festive ? R.drawable.ic_fxk_winter : R.drawable.fxk_logo);
+        TextView title = root.findViewById(R.id.fxk_hero_title);
+        String first = context.getString(festive ? R.string.fxk_new_year_1 : R.string.fxk_hero_title_1);
+        String second = context.getString(festive ? R.string.fxk_new_year_2 : R.string.fxk_hero_title_2);
+        SpannableString greeting = new SpannableString(first + "\n" + second);
+        greeting.setSpan(new ForegroundColorSpan(festive ? t.accentSoft : t.playStart),
+                first.length() + 1, greeting.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setText(greeting);
+        title.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, festive ? R.drawable.ic_fxk_sparks : 0, 0);
+
+        // The original "hero" preference follows the theme. Explicit wallpapers always win.
+        boolean winter = "winter".equals(background) || ("hero".equals(background) && festive);
+        ImageView image = root.findViewById(R.id.fxk_hero_image);
+        int[] colors = heroGradientColors(background);
+        if (custom != null) image.setImageBitmap(custom);
+        else if (colors != null) image.setImageDrawable(gradient(GradientDrawable.Orientation.TL_BR, colors));
+        else image.setImageResource(winter ? R.drawable.fxk_winter : R.drawable.fxk_hero);
+
+        View home = root.findViewById(R.id.fxk_section_home);
+        home.setBackground(roundedSolid(t.bgDeep, 18, context));
+        home.setClipToOutline(true);
+        int shade = custom != null && isDimEnabled(context) ? 0x50 : 0;
+        int base = winter ? NEW_YEAR.bgDeep : t.bgDeep;
+        GradientDrawable overlay = gradient(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{
+                withAlpha(base, 0xE8), withAlpha(base, 0xAB), withAlpha(base, shade + 0x0C), withAlpha(base, shade)
+        });
+        overlay.setCornerRadius(dp(context, 18));
+        overlay.setStroke(dp(context, 1), withAlpha(t.accentSoft, 0x30));
+        root.findViewById(R.id.fxk_hero_overlay_view).setBackground(overlay);
+        View details = root.findViewById(R.id.fxk_version_card);
+        details.setBackground(ripple(t, roundedSolid(0x90071429, 12, context)));
+        TooltipCompat.setTooltipText(details, context.getString(R.string.fxk_build_info));
+    }
+
     public static void applyToMainMenu(View root) {
-        if (root == null) return;
         Context context = root.getContext();
         ThemePalette t = getTheme(context);
-        String bg = getSavedBackgroundId(context);
-        boolean dim = isDimEnabled(context);
-
-        root.setBackground(createRootBackground(context));
-
-        View sidebar = root.findViewById(R.id.fxk_sidebar);
-        if (sidebar != null) sidebar.setBackground(sidebarBackground(context, t));
-
-        View homeCard = root.findViewById(R.id.fxk_hero_card);
-        if (homeCard != null) homeCard.setBackground(cardGradient(context, t));
-
-        View contentCard = root.findViewById(R.id.fxk_section_content);
-        if (contentCard != null) contentCard.setBackground(cardGradient(context, t));
-
-        View memoryBox = root.findViewById(R.id.fxk_memory_box);
-        if (memoryBox != null) {
-            GradientDrawable box = roundedSolid(0x66000000, 12, context);
-            box.setStroke(dp(context, 1), 0x22FFFFFF);
-            memoryBox.setBackground(box);
-        }
-
-        View versionCard = root.findViewById(R.id.fxk_version_card);
-        if (versionCard != null) {
-            GradientDrawable card = roundedSolid(withAlpha(blend(t.bgDeep, t.accentAlt, 0.25f), 0x99), 13, context);
-            card.setStroke(dp(context, 1), withAlpha(t.accentSoft, 0x2E));
-            versionCard.setBackground(card);
-        }
-
-        ImageView heroImage = root.findViewById(R.id.fxk_hero_image);
-        if (heroImage != null) {
-            heroImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            if ("custom".equals(bg) && hasCustomBackground(context)) {
-                Bitmap bitmap = decodeCustomBackground(getCustomBackgroundFile(context));
-                if (bitmap != null) heroImage.setImageBitmap(bitmap);
-                else heroImage.setImageResource(R.drawable.fxk_hero);
-            } else if (heroGradientColors(bg) != null) {
-                heroImage.setImageDrawable(gradient(GradientDrawable.Orientation.TL_BR, heroGradientColors(bg)));
-            } else {
-                heroImage.setImageResource(R.drawable.fxk_hero);
-            }
-        }
-
-        View overlay = root.findViewById(R.id.fxk_hero_overlay_view);
-        if (overlay != null) {
-            boolean strongDim = dim && ("custom".equals(bg) || heroGradientColors(bg) != null);
-            int startAlpha = strongDim ? 0xD9 : 0xF2;
-            int centerAlpha = strongDim ? 0x99 : 0xB8;
-            int endAlpha = strongDim ? 0x40 : 0x26;
-            GradientDrawable overlayDrawable = gradient(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{
-                    withAlpha(0xFF07040F, startAlpha), withAlpha(0xFF07040F, centerAlpha), withAlpha(0xFF07040F, endAlpha)
-            });
-            overlayDrawable.setCornerRadius(dp(context, 18));
-            overlayDrawable.setStroke(dp(context, 1), withAlpha(t.accentSoft, 0x33));
-            overlay.setBackground(overlayDrawable);
-        }
-
-        View playButton = root.findViewById(R.id.play_button);
-        if (playButton != null) playButton.setBackground(createPlayButtonBackground(context));
-
-        View sectionAction = root.findViewById(R.id.fxk_section_action);
-        if (sectionAction != null) {
-            GradientDrawable chip = roundedSolid(withAlpha(t.accent, 0x26), 18, context);
-            chip.setStroke(dp(context, 1), withAlpha(t.accent, 0x66));
-            sectionAction.setBackground(chip);
-        }
-
-        View langChip = root.findViewById(R.id.fxk_lang_chip);
-        if (langChip != null) {
-            GradientDrawable chip = roundedSolid(0x12FFFFFF, 18, context);
-            chip.setStroke(dp(context, 1), withAlpha(t.accentSoft, 0x33));
-            langChip.setBackground(chip);
-        }
-
+        String background = getSavedBackgroundId(context);
+        Bitmap custom = customBackground(context, background);
+        root.setBackground(createRootBackground(context, custom));
+        root.findViewById(R.id.fxk_sidebar).setBackground(sidebarBackground(t));
+        root.findViewById(R.id.fxk_section_content).setBackground(cardGradient(context, t));
+        root.findViewById(R.id.fxk_section_action).setBackground(createRowBackground(context, true, true));
+        root.findViewById(R.id.fxk_park_button).setBackground(createRowBackground(context, true, true));
+        root.findViewById(R.id.play_button).setBackground(createPlayButtonBackground(context));
         remapTextColors(root, t);
-        if (playButton instanceof TextView) ((TextView) playButton).setTextColor(Color.WHITE);
+        applyArtwork(root, t, background, custom);
+        applySnow(root, t, prefs(context).getBoolean(PREF_SNOWFALL, true));
+
+        SeekBar memory = root.findViewById(R.id.fxk_ram_seekbar);
+        memory.setProgressTintList(ColorStateList.valueOf(t.accent));
+        memory.setThumbTintList(ColorStateList.valueOf(t.accentSoft));
+        TextView play = root.findViewById(R.id.fxk_play_label);
+        play.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
+                new int[]{t.textPrimary, t.bgDeep}));
+        TextViewCompat.setCompoundDrawableTintList(play, play.getTextColors());
     }
 
     private static Bitmap decodeCustomBackground(File file) {
@@ -415,7 +439,4 @@ public final class FxkThemeManager {
         return muted ? t.textMuted : t.textPrimary;
     }
 
-    public static ColorStateList unusedColorStateList(int color) {
-        return ColorStateList.valueOf(color);
-    }
 }

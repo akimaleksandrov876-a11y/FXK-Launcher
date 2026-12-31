@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.util.Log;
 
+import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.PojavProfile;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -60,8 +61,8 @@ public final class FxkContent {
             "https://github.com/akimaleksandrov876-a11y/FXK-Launcher/releases/download/fxk-latest/" + FXKVISUAL_NAME;
     public static final String FXKVISUAL_RELEASE_API =
             "https://api.github.com/repos/akimaleksandrov876-a11y/FXK-Launcher/releases/tags/fxk-latest";
-    public static final String BUNDLE_VERSION = "fxk-pc-bundle-1.8";
-    private static final long BUNDLED_CONTENT_BYTES = 33411849L;
+    // Orbit and Skins keep their JAR names across the Park update, including in mods-disabled.
+    public static final String BUNDLE_VERSION = "fxk-pc-bundle-2.1";
     private static final String USER_AGENT = "FXK-Launcher/1.0 (Android; FXKVisual downloader)";
 
     private static final String BUNDLE_MARKER = ".fxk-bundle.txt";
@@ -92,6 +93,7 @@ public final class FxkContent {
             "fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
             "fastquit-3.0.0+1.21.4.jar",
             "ferritecore-7.1.3-fabric-1.21.4.jar",
+            "fxkorbit-1.0.0.jar",
             "fxkskins-1.0.0.jar",
             "fxksync-1.0.0.jar",
             "fzzy_config-0.7.7+1.21.3.jar",
@@ -183,10 +185,23 @@ public final class FxkContent {
         return DEFAULT_ACCOUNT;
     }
 
-    /**
-     * Fast, synchronous setup: single profile, default offline account, bundled version JSON
-     * and PC defaults (6 GB RAM, 100% resolution, automatic renderer).
-     */
+    // Android reports usable physical memory, which can be smaller than the marketed capacity.
+    // Leave room for native graphics, WebView and the operating system on a new installation.
+    public static int initialRamMb(int totalMb) {
+        if (totalMb < 3200) return 1536;
+        if (totalMb < 5000) return 2048;
+        if (totalMb < 7000) return 3072;
+        if (totalMb < 10000) return 4096;
+        return DEFAULT_RAM_MB;
+    }
+
+    public static int initialResolution(int totalMb, int shortSide) {
+        int target = totalMb < 5000 ? 720 : totalMb < 7000 ? 864 : 1080;
+        if (shortSide <= target) return DEFAULT_RESOLUTION_PERCENT;
+        return Math.max(50, Math.round(target * 20f / shortSide) * 5);
+    }
+
+    /** Single profile, default offline account and initial performance settings. */
     public static synchronized void bootstrap(Context context) {
         if (sBootstrapDone) return;
         Context appContext = context.getApplicationContext();
@@ -279,15 +294,18 @@ public final class FxkContent {
                     PojavProfile.setCurrentProfile(appContext, DEFAULT_ACCOUNT);
                 }
 
-                // PC launcher defaults
+                int total = Tools.getTotalDeviceMemory(appContext);
+                android.util.DisplayMetrics screen = appContext.getResources().getDisplayMetrics();
+                int ram = initialRamMb(total);
+                int scale = initialResolution(total, Math.min(screen.widthPixels, screen.heightPixels));
                 SharedPreferences.Editor editor = prefs.edit();
                 boolean changed = false;
                 if (!prefs.contains("allocation")) {
-                    editor.putInt("allocation", DEFAULT_RAM_MB);
+                    editor.putInt("allocation", ram);
                     changed = true;
                 }
                 if (!prefs.contains("resolutionRatio")) {
-                    editor.putInt("resolutionRatio", DEFAULT_RESOLUTION_PERCENT);
+                    editor.putInt("resolutionRatio", scale);
                     changed = true;
                 }
                 if (!prefs.contains("autoRenderer")) {
@@ -303,8 +321,8 @@ public final class FxkContent {
                     changed = true;
                 }
                 if (changed) editor.apply();
-                LauncherPreferences.PREF_RAM_ALLOCATION = prefs.getInt("allocation", DEFAULT_RAM_MB);
-                LauncherPreferences.PREF_SCALE_FACTOR = prefs.getInt("resolutionRatio", DEFAULT_RESOLUTION_PERCENT) / 100f;
+                LauncherPreferences.PREF_RAM_ALLOCATION = prefs.getInt("allocation", ram);
+                LauncherPreferences.PREF_SCALE_FACTOR = prefs.getInt("resolutionRatio", scale) / 100f;
                 LauncherPreferences.PREF_AUTO_RENDERER = prefs.getBoolean("autoRenderer", true);
                 LauncherPreferences.PREF_RENDERER = prefs.getString("renderer", "opengles2");
                 LauncherPreferences.PREF_CUSTOM_JAVA_ARGS = prefs.getString("javaArgs", FxkOptimization.DEFAULT_JVM_ARGS);
@@ -313,11 +331,8 @@ public final class FxkContent {
             Log.e(TAG, "Preferences bootstrap failed", throwable);
         }
 
-        try {
-            FxkSkins.ensureConfig(getGameDir());
-        } catch (Throwable throwable) {
-            Log.e(TAG, "Skin config bootstrap failed", throwable);
-        }
+        // ensureContentAsync patches LocalSkin after unpacking the default skin providers.
+        // Creating a partial config here would hide the bundled Ely.by and Mojang entries.
         sBootstrapDone = true;
     }
 
@@ -724,7 +739,7 @@ public final class FxkContent {
         File marker = new File(gameDir, BUNDLE_MARKER);
         if (!modsDir.exists() && !modsDir.mkdirs()) throw new IOException("Не удалось создать папку mods");
 
-        if (isBundleCurrent(gameDir, modsDir, disabledDir, marker)) {
+        if (isBundleCurrent(modsDir, disabledDir, marker)) {
             String ready = getReadyStatus();
             publishProgress(ready, 100);
             return ready;
@@ -743,7 +758,7 @@ public final class FxkContent {
         List<String> files = new ArrayList<>();
         collectAssetFiles(assets, "fxk/content", "", files);
         Collections.sort(files);
-        final long totalBytes = BUNDLED_CONTENT_BYTES;
+        final long totalBytes = BuildConfig.FXK_CONTENT_BYTES;
         long doneBytes = 0;
         int lastPercent = -1;
         final int updateEvery = 512 * 1024;
@@ -752,6 +767,14 @@ public final class FxkContent {
         for (String rel : files) {
             if (rel.startsWith("mods/" + FXKVISUAL_NAME)) continue;
             File dest = new File(gameDir, rel);
+            // Updating the renderer must preserve the player's themes, bindings, module
+            // values and game options. Seed a default only if that file is missing.
+            if (dest.isFile() && (rel.startsWith("config/") || rel.startsWith("fxkvisual/files/")
+                    || rel.startsWith("CustomSkinLoader/") || rel.equals("options.txt") || rel.equals("servers.dat"))) continue;
+            if (rel.startsWith("mods/")) {
+                File disabled = new File(disabledDir, dest.getName() + ".disabled");
+                if (disabled.isFile() && !dest.exists()) dest = disabled;
+            }
             File parent = dest.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
             long copied = copyAsset(assets, "fxk/content/" + rel, dest);
@@ -776,7 +799,7 @@ public final class FxkContent {
         return ready;
     }
 
-    private static boolean isBundleCurrent(File gameDir, File modsDir, File disabledDir, File marker) {
+    private static boolean isBundleCurrent(File modsDir, File disabledDir, File marker) {
         if (!marker.isFile()) return false;
         try {
             String content = new String(readBytes(marker), StandardCharsets.UTF_8).trim();
@@ -792,6 +815,16 @@ public final class FxkContent {
         return true;
     }
 
+    // A name such as fabric-api-0.119.4.jar must not match a user's fabric-seasons-2.4.jar.
+    private static String modNameBeforeVersion(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        for (int i = 1; i + 1 < lower.length(); i++) {
+            char c = lower.charAt(i);
+            if ((c == '-' || c == '_') && Character.isDigit(lower.charAt(i + 1))) return lower.substring(0, i);
+        }
+        return lower;
+    }
+
     private static void cleanOldJars(File dir) {
         if (dir == null || !dir.isDirectory()) return;
         File[] files = dir.listFiles();
@@ -800,19 +833,8 @@ public final class FxkContent {
         expected.add(FXKVISUAL_NAME);
         // Only remove old duplicates of bundled mods and temp files. Mods downloaded by the
         // user from Modrinth (or copied manually) must survive a bundle re-unpack.
-        Set<String> managedPrefixes = new HashSet<>();
-        for (String name : BUNDLED_OTHER_MODS) {
-            String lower = name.toLowerCase(Locale.ROOT);
-            int cut = lower.length();
-            for (int i = 0; i < lower.length(); i++) {
-                char c = lower.charAt(i);
-                if (c == '-' || c == '_') {
-                    cut = i;
-                    break;
-                }
-            }
-            if (cut > 0) managedPrefixes.add(lower.substring(0, cut));
-        }
+        Set<String> managed = new HashSet<>();
+        for (String name : BUNDLED_OTHER_MODS) managed.add(modNameBeforeVersion(name));
         for (File file : files) {
             String name = file.getName();
             String lower = name.toLowerCase(Locale.ROOT);
@@ -829,14 +851,7 @@ public final class FxkContent {
                 // Keep bundled mods (and a valid copy of FXKVisual to avoid re-downloading 147 MB).
                 continue;
             }
-            String lowerJar = jarName.toLowerCase(Locale.ROOT);
-            if (!lowerJar.endsWith(".jar")) continue;
-            for (String prefix : managedPrefixes) {
-                if (lowerJar.startsWith(prefix + "-") || lowerJar.startsWith(prefix + "_")) {
-                    file.delete();
-                    break;
-                }
-            }
+            if (jarName.toLowerCase(Locale.ROOT).endsWith(".jar") && managed.contains(modNameBeforeVersion(jarName))) file.delete();
         }
     }
 

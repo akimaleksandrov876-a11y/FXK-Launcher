@@ -26,8 +26,8 @@ public class AsyncAssetManager {
     /** SHA-256 of the old v1 default.json that shipped in previous builds. */
     private static final String OLD_DEFAULT_CTRL_SHA256 =
             "256a3dc3af4da55f76ca27d15668180df0ebe63e3348a952373cb2d800d284a8";
-    /** SHA-256 of the current default.json asset. */
-    private static final String NEW_DEFAULT_CTRL_SHA256 =
+    /** SHA-256 of the 1.9 layout before the collapsible Skin Deep controls. */
+    private static final String V2_DEFAULT_CTRL_SHA256 =
             "dd36817111353934707935003e7e84f246106d125905fed4ed56fd01a82795e3";
 
     private AsyncAssetManager(){}
@@ -41,10 +41,8 @@ public class AsyncAssetManager {
         File destination = new File(Tools.CTRLMAP_PATH, "default.json");
         if (!destination.isFile()) return;
         String currentHash = sha256Hex(destination);
-        if (OLD_DEFAULT_CTRL_SHA256.equalsIgnoreCase(currentHash)) {
+        if (OLD_DEFAULT_CTRL_SHA256.equalsIgnoreCase(currentHash) || V2_DEFAULT_CTRL_SHA256.equalsIgnoreCase(currentHash)) {
             Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, true);
-        } else if (NEW_DEFAULT_CTRL_SHA256.equalsIgnoreCase(currentHash)) {
-            return;
         }
     }
 
@@ -113,7 +111,8 @@ public class AsyncAssetManager {
             sExecutorService.execute(() -> {
                 try {
                     if (Tools.DIR_GAME_NEW != null) {
-                        Tools.copyAssetFile(ctx, "options.txt", Tools.DIR_GAME_NEW, false);
+                        // Seed the same 1.21.4 options as FxkContent, whichever extraction runs first.
+                        Tools.copyAssetFile(ctx, "fxk/content/options.txt", Tools.DIR_GAME_NEW, false);
                         Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                     }
                     if (Tools.CTRLMAP_PATH != null) {

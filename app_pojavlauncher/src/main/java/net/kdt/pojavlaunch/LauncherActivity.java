@@ -63,7 +63,6 @@ public class LauncherActivity extends BaseActivity {
             });
 
     private mcAccountSpinner mAccountSpinner;
-    private View mAccountTypeChip;
     private FragmentContainerView mFragmentView;
     private ImageButton mSettingsButton;
     private ProgressLayout mProgressLayout;
@@ -76,11 +75,11 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-            mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
-                    ? R.drawable.ic_menu_settings : R.drawable.ic_menu_home));
-            int overlayVisibility = f instanceof MainMenuFragment ? View.VISIBLE : View.GONE;
-            if (mAccountSpinner != null) mAccountSpinner.setVisibility(overlayVisibility);
-            if (mAccountTypeChip != null) mAccountTypeChip.setVisibility(overlayVisibility);
+            boolean mainMenu = f instanceof MainMenuFragment;
+            mSettingsButton.setImageResource(mainMenu ? R.drawable.ic_fxk_nav_settings : R.drawable.ic_menu_home);
+            mSettingsButton.setContentDescription(getString(mainMenu ? R.string.fxk_settings : R.string.fxk_nav_home));
+            mAccountSpinner.setVisibility(mainMenu ? View.VISIBLE : View.GONE);
+            FxkThemeManager.applyActivityBackground(LauncherActivity.this);
         }
     };
 
@@ -226,6 +225,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (FxkThemeManager.isNewYear(this)) setTheme(R.style.FxkWinterTheme);
         super.onCreate(savedInstanceState);
         // Single 1.21.4 Fabric build + default offline account + PC defaults.
         try {
@@ -240,6 +240,7 @@ public class LauncherActivity extends BaseActivity {
             Log.e("LauncherActivity", "Failed to apply launcher background", throwable);
         }
         FragmentManager fragmentManager = getSupportFragmentManager();
+        fragmentManager.registerFragmentLifecycleCallbacks(mFragmentCallbackListener, false);
         // If we don't have a back stack root yet...
         if(fragmentManager.getBackStackEntryCount() < 1) {
             // Manually add the first fragment to the backstack to get easily back to it
@@ -304,12 +305,6 @@ public class LauncherActivity extends BaseActivity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
-        getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
-    }
-
-    @Override
     protected void onDestroy() {
         super.onDestroy();
         mProgressLayout.cleanUpObservers();
@@ -326,6 +321,8 @@ public class LauncherActivity extends BaseActivity {
     /** Custom implementation to feel more natural when a backstack isn't present */
     @Override
     public void onBackPressed() {
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.container_fragment);
+        if (current instanceof MainMenuFragment && ((MainMenuFragment) current).navigateBack()) return;
         MicrosoftLoginFragment fragment = (MicrosoftLoginFragment) getVisibleFragment(MicrosoftLoginFragment.TAG);
         if(fragment != null){
             if(fragment.canGoBack()){
@@ -416,7 +413,6 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mAccountSpinner = findViewById(R.id.account_spinner);
-        mAccountTypeChip = findViewById(R.id.fxk_account_type);
         mProgressLayout = findViewById(R.id.progress_layout);
     }
 }

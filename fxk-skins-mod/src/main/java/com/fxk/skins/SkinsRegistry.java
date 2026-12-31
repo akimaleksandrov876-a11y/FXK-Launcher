@@ -99,6 +99,7 @@ public final class SkinsRegistry {
         }
 
         public void apply(SkinsConfig cfg) {
+            cfg.overrides.clear();
             for (Map.Entry<String, String> e : active.entrySet()) {
                 cfg.setActive(e.getKey(), e.getValue());
             }

@@ -1,6 +1,7 @@
 package com.fxk.skins;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -37,10 +38,8 @@ public class FxkSkinsClient implements ClientModInitializer {
             SkinsConfig.load();
         } catch (Throwable ignored) {
         }
-        try {
-            SkinTextures.loadAllCustom();
-        } catch (Throwable ignored) {
-        }
+        // Dynamic PNGs need the texture manager and the render context to be ready.
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> SkinTextures.loadAllCustom());
         try {
             menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                     "key.fxkskins.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.fxkskins"));
@@ -62,7 +61,7 @@ public class FxkSkinsClient implements ClientModInitializer {
                 if (pendingOpenTick == tickCounter) {
                     pendingOpenTick = -1;
                     if (client.currentScreen == null && client.player != null) {
-                        client.setScreen(new SkinsMenuScreen(null));
+                        client.setScreen(SkinsMenuScreen.create(null));
                     }
                 }
                 if (client.world == null) {
@@ -117,7 +116,7 @@ public class FxkSkinsClient implements ClientModInitializer {
             if (current instanceof SkinsMenuScreen || current instanceof SkinsStudioScreen) return;
             Screen parent = isFxkVisualScreen(current) ? current : null;
             pendingOpenTick = -1;
-            client.setScreen(new SkinsMenuScreen(parent));
+            client.setScreen(SkinsMenuScreen.create(parent));
         } catch (Throwable ignored) {
         }
     }
@@ -139,7 +138,7 @@ public class FxkSkinsClient implements ClientModInitializer {
             if (current instanceof SkinsMenuScreen || current instanceof SkinsStudioScreen) return false;
             if (!isFxkVisualScreen(current)) return false;
             pendingOpenTick = -1;
-            client.setScreen(new SkinsMenuScreen(current));
+            client.setScreen(SkinsMenuScreen.create(current));
             return true;
         } catch (Throwable t) {
             return false;

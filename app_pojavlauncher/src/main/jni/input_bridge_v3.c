@@ -250,6 +250,26 @@ void noncritical_set_stackqueue(__attribute__((unused)) JNIEnv *env, __attribute
     critical_set_stackqueue(use_input_stack_queue);
 }
 
+// The calling thread belongs to the game's JVM. Detach from ART only if we attached here.
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeOpenPark(JNIEnv *env, jclass clazz) {
+    (void)env;
+    (void)clazz;
+    JavaVM *vm = pojav_environ->dalvikJavaVMPtr;
+    jclass bridge = pojav_environ->bridgeClazz;
+    if (!vm || !bridge) return JNI_FALSE;
+    JNIEnv *android = NULL;
+    jint status = (*vm)->GetEnv(vm, (void **)&android, JNI_VERSION_1_4);
+    if (status == JNI_EDETACHED) {
+        if ((*vm)->AttachCurrentThread(vm, &android, NULL) != JNI_OK) return JNI_FALSE;
+    } else if (status != JNI_OK) return JNI_FALSE;
+    jmethodID open = (*android)->GetStaticMethodID(android, bridge, "openPark", "()V");
+    if (open) (*android)->CallStaticVoidMethod(android, bridge, open);
+    jboolean success = open != NULL && !(*android)->ExceptionCheck(android);
+    if (!success) (*android)->ExceptionClear(android);
+    if (status == JNI_EDETACHED) (*vm)->DetachCurrentThread(vm);
+    return success;
+}
+
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNIEnv* env, __attribute__((unused)) jclass clazz, jint action, jbyteArray copySrc) {
 #ifdef DEBUG
     LOGD("Debug: Clipboard access is going on\n", pojav_environ->isUseStackQueueCall);

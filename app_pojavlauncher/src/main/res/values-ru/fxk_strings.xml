@@ -2,14 +2,14 @@
 <resources>
     <!-- PC-style FXK Visuals launcher UI -->
     <string name="fxk_play">Играть</string>
-    <string name="fxk_welcome">С возвращением, %1$s.</string>
-    <string name="fxk_dev_tg">tg разработчика: @MyLoveWonhee</string>
+    <string name="fxk_park">Парк</string>
+    <string name="fxk_park_web_error">Не удалось открыть Парк. Обновите Android System WebView и повторите попытку.</string>
+    <string name="fxk_dev_tg">Разработчик в Telegram: @MyLoveWonhee</string>
     <string name="fxk_lang">RU</string>
     <string name="fxk_account_type">Microsoft</string>
     <string name="fxk_account_type_offline">Офлайн</string>
 
     <string name="fxk_sidebar_title">FXK Visuals</string>
-    <string name="fxk_sidebar_subtitle">launcher</string>
     <string name="fxk_nav_home">Главная</string>
     <string name="fxk_nav_mods">Моды</string>
     <string name="fxk_nav_resources">Ресурспаки</string>
@@ -17,26 +17,28 @@
     <string name="fxk_nav_builds">Сборки</string>
     <string name="fxk_nav_skins">Скины</string>
     <string name="fxk_open_game_folder">Открыть папку игры</string>
+    <string name="fxk_folder">Папка</string>
     <string name="fxk_settings">Настройки</string>
-    <string name="fxk_footer_stats">1.21.4 · Модов: 24 из 24 · 172.2 МБ</string>
     <string name="fxk_footer_stats_format">%1$s · %2$d/%3$d · %4$s</string>
 
-    <string name="fxk_hero_label">ТВОЯ СБОРКА</string>
+    <string name="fxk_new_year_1">С Новым</string>
+    <string name="fxk_new_year_2">годом!</string>
+    <string name="fxk_snowfall">Падающий снег</string>
+    <string name="fxk_snowfall_summary">Снежинки на главной странице лаунчера. Работает с любой темой.</string>
+    <string name="fxk_snow_on">Включить снег</string>
+    <string name="fxk_snow_off">Выключить снег</string>
     <string name="fxk_hero_title_1">Больше, чем</string>
     <string name="fxk_hero_title_2">Minecraft.</string>
-    <string name="fxk_hero_subtitle">Твоя сборка готова.</string>
-    <string name="fxk_memory_label">ПАМЯТЬ</string>
+    <string name="fxk_memory_label">Память</string>
     <string name="fxk_memory_value">%1$s ГБ</string>
-    <string name="fxk_account_hint">Ник будет использоваться для офлайн-профиля.</string>
-    <string name="fxk_version_label">ВЕРСИЯ</string>
+    <string name="fxk_build_title">Minecraft %1$s</string>
+    <string name="fxk_build_info">О сборке</string>
     <string name="fxk_version_name">1.21.4 Minecraft | FXK Visuals Fabric</string>
-    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 24 модов</string>
+    <string name="fxk_version_meta">Fabric 0.20.1 · Java 21 · 25 модов</string>
     <string name="fxk_renderer_label">Рендер: %1$s</string>
 
-    <string name="fxk_bottom_brand">FXK Visuals</string>
-    <string name="fxk_bottom_chip">Minecraft 1.21.4 · Fabric</string>
     <string name="fxk_status_ready">Готово к запуску</string>
-    <string name="fxk_status_ready_download">Готово · FXKVisual скачается при запуске</string>
+    <string name="fxk_status_ready_download">FXKVisual скачается при запуске</string>
     <string name="fxk_status_preparing">Подготовка сборки…</string>
     <string name="fxk_status_unpacking">Распаковка сборки… %1$d%%</string>
     <string name="fxk_status_error">Ошибка подготовки сборки: %1$s</string>
@@ -85,7 +87,7 @@
     <string name="fxk_install_busy">Другая установка уже выполняется, подождите…</string>
     <string name="fxk_modpack_installed">Модпак %1$s сохранён как %2$s, скачано модов: %3$d</string>
 
-    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 25 (24 встроенных + FXKVisual)\nНесовместимые с Android и конфликтующие моды удалены из сборки.\nКонфиги, ресурспаки и шейдеры распакованы из PC-версии лаунчера.\nFXKVisual автоматически скачивается при первом нажатии «Играть».\nFXKSync (встроен): косметика, анимации и значок FXK видны другим пользователям FXK на том же сервере.\nFXK Skins (встроен): меню на Правый Shift — скины талисманов, брони, мечей, булавы/трезубца, предметов, неба, травы, огня, HUD, темы, студия скинов и оптимизатор.\nПамять по умолчанию: 6 ГБ. Разрешение: 100%.</string>
+    <string name="fxk_builds_details">1.21.4 Minecraft | FXK Visuals Fabric\nFabric Loader 0.20.1 · Minecraft 1.21.4 · Java 21\n\nМоды: 26 (25 встроенных + FXKVisual)\nFXKVisual скачивается при первом нажатии «Играть».\nFXK Orbit: нажмите «визуалы» или правый Shift. Добавьте модули в избранное звёздочкой и переключайте их через «Орбиту».\nПарк: откройте на главной, в ClickGUI или боковом меню игры. Модель для свободного чата можно скачать отдельно в настройках Парка.\nFXK Skins: нажмите «визуалы» ещё раз. Без FXKVisual сразу откроются скины.\nSkin Deep: кнопка Deep на стандартной раскладке, только в закрытом одиночном мире.\nFXK Sync: другие пользователи FXK на том же сервере видят поддерживаемую косметику, анимации и значок FXK.\nПри первой установке объём ОЗУ и разрешение подбираются по устройству.</string>
     <string name="fxk_builds_downloaded">Скачано модпаков: %1$d</string>
     <string name="fxk_skins_details">Текущий аккаунт: %1$s\nТип: офлайн-профиль (можно добавить Microsoft во всплывающем меню сверху).\n\nCustomSkinLoader установлен и настроен из PC-сборки.\nПапка скинов: %2$s</string>
     <string name="fxk_skins_account">Текущий аккаунт: %1$s</string>
@@ -116,9 +118,9 @@
 
     <string name="fxk_pref_appearance_category">Внешний вид</string>
     <string name="fxk_pref_appearance_title">Темы, фон и язык</string>
-    <string name="fxk_pref_appearance_summary">Темы PC FXK Visuals, фон лаунчера, своё изображение и язык интерфейса</string>
+    <string name="fxk_pref_appearance_summary">Тема лаунчера, снег, фоновое изображение и язык интерфейса</string>
     <string name="fxk_pref_appearance_theme_title">Тема лаунчера</string>
-    <string name="fxk_pref_appearance_theme_desc">Акцентная палитра PC-лаунчера FXK Visuals</string>
+    <string name="fxk_pref_appearance_theme_desc">Цвета и оформление главного экрана</string>
     <string name="fxk_pref_appearance_bg_title">Фон лаунчера</string>
     <string name="fxk_pref_appearance_bg_desc">Фон главного экрана и карточки сборки</string>
     <string name="fxk_pref_appearance_custom_bg_title">Своё фоновое изображение</string>

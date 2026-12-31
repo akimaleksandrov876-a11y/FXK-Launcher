@@ -1,0 +1,10 @@
+<resources>
+    <dimen name="fxk_rail_width">144dp</dimen>
+    <dimen name="fxk_edge">14dp</dimen>
+    <dimen name="fxk_top_height">54dp</dimen>
+    <dimen name="fxk_tools_width">166dp</dimen>
+    <dimen name="fxk_art_inset">22dp</dimen>
+    <dimen name="fxk_heading">34sp</dimen>
+    <dimen name="fxk_play_width">146dp</dimen>
+    <dimen name="fxk_nav_size">12sp</dimen>
+</resources>

@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:background="@drawable/fxk_bg_window">
 
-    <!-- Holding the PC-style fragment (fills the whole window, the top bar is part of it) -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_fragment"
         android:layout_width="0dp"
@@ -16,57 +15,38 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Account selector overlay in the top bar (visible on the home screen) -->
-    <com.kdt.mcgui.mcAccountSpinner
-        android:id="@+id/account_spinner"
-        android:layout_width="108dp"
-        android:layout_height="38dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="100dp"
-        android:background="@drawable/fxk_chip"
-        android:dropDownWidth="wrap_content"
-        android:dropDownVerticalOffset="40dp"
-        android:paddingStart="6dp"
-        android:paddingEnd="2dp"
+    <!-- Login stays attached when a settings or authentication fragment replaces the menu. -->
+    <LinearLayout
+        android:layout_width="@dimen/fxk_tools_width"
+        android:layout_height="@dimen/fxk_top_height"
+        android:layout_marginEnd="@dimen/fxk_edge"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <TextView
-        android:id="@+id/fxk_account_type"
-        android:layout_width="wrap_content"
-        android:layout_height="24dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="46dp"
-        android:background="@drawable/fxk_chip"
-        android:fontFamily="sans-serif-medium"
-        android:gravity="center"
-        android:paddingStart="7dp"
-        android:paddingEnd="7dp"
-        android:text="@string/fxk_account_type"
-        android:textColor="@color/fxk_accent_soft"
-        android:textSize="8sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <com.kdt.mcgui.mcAccountSpinner
+            android:id="@+id/account_spinner"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:dropDownWidth="wrap_content"
+            android:dropDownVerticalOffset="48dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="3dp" />
 
-    <ImageButton
-        android:id="@+id/setting_button"
-        android:layout_width="38dp"
-        android:layout_height="38dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="8dp"
-        android:background="@drawable/fxk_icon_button"
-        android:contentDescription="@string/fxk_settings"
-        android:padding="9dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_menu_settings"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <ImageButton
+            android:id="@+id/setting_button"
+            style="@style/FxkTool"
+            android:contentDescription="@string/fxk_settings"
+            app:srcCompat="@drawable/ic_fxk_nav_settings" />
+    </LinearLayout>
 
     <com.kdt.mcgui.ProgressLayout
         android:id="@+id/progress_layout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#D90B0714"
+        android:background="#F0091327"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

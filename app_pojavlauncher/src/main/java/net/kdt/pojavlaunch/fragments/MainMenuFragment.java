@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.graphics.Paint;
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -17,7 +17,6 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -29,9 +28,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 
-import net.kdt.pojavlaunch.PojavProfile;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
@@ -44,8 +43,8 @@ import net.kdt.pojavlaunch.fxk.FxkOptimization;
 import net.kdt.pojavlaunch.fxk.FxkSkins;
 import net.kdt.pojavlaunch.fxk.FxkThemeManager;
 import net.kdt.pojavlaunch.fxk.FxkUpdateChecker;
+import net.kdt.pojavlaunch.fxk.ParkActivity;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
-import net.kdt.pojavlaunch.value.MinecraftAccount;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
@@ -54,9 +53,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * PC-style FXK Visuals main menu: sidebar navigation, hero card with RAM control,
- * content sections fed by the real game directory (with Modrinth catalog, skin
- * installer, themes and language switching) and the bottom play bar.
+ * Landscape launcher: the selection of content can change while memory and launch
+ * controls remain in reach at the bottom of the screen.
  */
 public class MainMenuFragment extends Fragment implements FxkContent.Listener {
     public static final String TAG = "MainMenuFragment";
@@ -75,24 +73,17 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
 
     private final TextView[] mNavViews = new TextView[6];
     private View mRootView;
-    private TextView mGreeting;
-    private TextView mFooterStats;
     private TextView mRamValue;
     private SeekBar mRamSeekBar;
-    private TextView mVersionName;
-    private TextView mVersionMeta;
-    private TextView mVersionRenderer;
     private TextView mStatus;
     private View mStatusDot;
-    private TextView mPlayButton;
+    private View mPlayButton;
     private View mSectionHome;
     private View mSectionContent;
     private TextView mSectionTitle;
     private TextView mSectionSubtitle;
     private TextView mSectionAction;
     private LinearLayout mSectionList;
-    private TextView mDevTg;
-    private TextView mLangChip;
 
     private int mCurrentSection = SECTION_HOME;
     private boolean mBindingRam = false;
@@ -107,6 +98,11 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
     private EditText mCatalogSearch;
 
     private boolean mSkinBusy = false;
+
+    private final ActivityResultLauncher<Intent> mPark = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (ParkActivity.receive(result.getData()) && isAdded()) onPlayClicked();
+            });
 
     private final ActivityResultLauncher<String> mSkinPicker = registerForActivityResult(
             new ActivityResultContracts.GetContent(), this::onSkinPicked);
@@ -125,13 +121,8 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         mNavViews[4] = view.findViewById(R.id.fxk_nav_builds);
         mNavViews[5] = view.findViewById(R.id.fxk_nav_skins);
 
-        mGreeting = view.findViewById(R.id.fxk_greeting);
-        mFooterStats = view.findViewById(R.id.fxk_footer_stats);
         mRamValue = view.findViewById(R.id.fxk_ram_value);
         mRamSeekBar = view.findViewById(R.id.fxk_ram_seekbar);
-        mVersionName = view.findViewById(R.id.fxk_version_name);
-        mVersionMeta = view.findViewById(R.id.fxk_version_meta);
-        mVersionRenderer = view.findViewById(R.id.fxk_version_renderer);
         mStatus = view.findViewById(R.id.fxk_status);
         mStatusDot = view.findViewById(R.id.fxk_status_dot);
         mPlayButton = view.findViewById(R.id.play_button);
@@ -141,8 +132,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         mSectionSubtitle = view.findViewById(R.id.fxk_section_subtitle);
         mSectionAction = view.findViewById(R.id.fxk_section_action);
         mSectionList = view.findViewById(R.id.fxk_section_list);
-        mDevTg = view.findViewById(R.id.fxk_dev_tg);
-        mLangChip = view.findViewById(R.id.fxk_lang_chip);
 
         for (int i = 0; i < mNavViews.length; i++) {
             final int section = i;
@@ -152,21 +141,19 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         View openFolder = view.findViewById(R.id.fxk_open_folder);
         openFolder.setOnClickListener(v -> openGameFolder());
 
-        View settingsButton = view.findViewById(R.id.fxk_settings_button);
-        settingsButton.setOnClickListener(v -> {
-            View topSettings = requireActivity().findViewById(R.id.setting_button);
-            if (topSettings != null) topSettings.performClick();
-        });
-
-        if (mDevTg != null) {
-            mDevTg.setPaintFlags(mDevTg.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
-            mDevTg.setOnClickListener(v -> FxkContent.openUrl(requireContext(), "https://t.me/MyLoveWonhee"));
-        }
-        if (mLangChip != null) {
-            mLangChip.setOnClickListener(v -> showLanguageDialog());
-        }
+        view.findViewById(R.id.fxk_dev_tg).setOnClickListener(v ->
+                FxkContent.openUrl(requireContext(), "https://t.me/MyLoveWonhee"));
+        TextView language = view.findViewById(R.id.fxk_lang_chip);
+        language.setText(FxkLocaleManager.getDisplayCode(requireContext()));
+        language.setOnClickListener(v -> showLanguageDialog());
+        TextView version = view.findViewById(R.id.fxk_version_name);
+        version.setText(getString(R.string.fxk_build_title, FxkContent.MINECRAFT_VERSION));
+        view.findViewById(R.id.fxk_version_card).setOnClickListener(v -> showBuildDetails());
+        view.findViewById(R.id.fxk_snow_toggle).setOnClickListener(v -> FxkThemeManager.toggleSnow(view));
 
         mPlayButton.setOnClickListener(v -> onPlayClicked());
+        view.findViewById(R.id.fxk_park_button).setOnClickListener(v ->
+                mPark.launch(ParkActivity.intent(requireActivity(), FxkContent.getGameDir(), false)));
 
         mRamSeekBar.setMax(RAM_MAX_STEPS);
         mRamSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -190,13 +177,10 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
 
         try {
             bindRamValue(LauncherPreferences.PREF_RAM_ALLOCATION);
-            refreshHeader();
-            refreshVersionCard();
             selectSection(SECTION_HOME);
 
             mContentReady = FxkContent.isReady();
-            applyContentState(mContentReady, FxkContent.getStatus(),
-                    FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
+            applyContentState(mContentReady, FxkContent.getStatus());
             FxkContent.ensureContentAsync(requireContext().getApplicationContext(), this);
         } catch (Throwable throwable) {
             Log.e("MainMenuFragment", "Failed to initialise main menu", throwable);
@@ -209,8 +193,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         try {
             if (mRootView != null) FxkThemeManager.applyToMainMenu(mRootView);
             applyNavStyles();
-            refreshHeader();
-            refreshVersionCard();
+            bindRamValue(LauncherPreferences.PREF_RAM_ALLOCATION);
             if (mSectionList != null && mCurrentSection != SECTION_HOME) {
                 populateSection(mCurrentSection);
             }
@@ -224,13 +207,9 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         super.onDestroyView();
         FxkContent.removeListener(this);
         mRootView = null;
-        mGreeting = null;
-        mFooterStats = null;
+        java.util.Arrays.fill(mNavViews, null);
         mRamValue = null;
         mRamSeekBar = null;
-        mVersionName = null;
-        mVersionMeta = null;
-        mVersionRenderer = null;
         mStatus = null;
         mStatusDot = null;
         mPlayButton = null;
@@ -240,8 +219,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         mSectionSubtitle = null;
         mSectionAction = null;
         mSectionList = null;
-        mDevTg = null;
-        mLangChip = null;
         mCatalogStatus = null;
         mCatalogSearch = null;
         mCatalogKind = null;
@@ -253,7 +230,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         mContentReady = ready;
         if (mStatus == null) return;
         try {
-            applyContentState(ready, status, installedMods, totalMods);
+            applyContentState(ready, status);
             if (mSectionList != null && mCurrentSection != SECTION_HOME) {
                 populateSection(mCurrentSection);
             }
@@ -262,11 +239,11 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         }
     }
 
-    private void applyContentState(boolean ready, String status, int installedMods, int totalMods) {
+    private void applyContentState(boolean ready, String status) {
         boolean downloading = FxkContent.isDownloadingFxkVisual();
         if (mPlayButton != null) mPlayButton.setEnabled(ready && !downloading);
         if (mStatusDot != null) {
-            mStatusDot.setBackgroundResource(ready ? R.drawable.fxk_dot_green : R.drawable.fxk_dot_pending);
+            mStatusDot.setBackgroundResource(ready && !downloading ? R.drawable.fxk_dot_green : R.drawable.fxk_dot_pending);
         }
         if (mStatus != null && !downloading) {
             if (ready) {
@@ -276,47 +253,9 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                 mStatus.setText(Tools.isValidString(status) ? status : getString(R.string.fxk_status_preparing));
             }
         }
-        refreshFooter();
     }
 
-    private void refreshFooter() {
-        if (mFooterStats == null) return;
-        try {
-            int total = FxkContent.getTotalModsCount();
-            int installed = Math.min(FxkContent.getInstalledModsCount(), total);
-            mFooterStats.setText(getString(R.string.fxk_footer_stats_format,
-                    FxkContent.MINECRAFT_VERSION, installed, total, FxkContent.formatBundleSize()));
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private void refreshHeader() {
-        if (mGreeting == null) return;
-        Context context = requireContext();
-        String account = FxkContent.getCurrentAccountName(context);
-        MinecraftAccount selected = null;
-        try {
-            selected = PojavProfile.getCurrentProfileContent(context, null);
-            if (selected != null && Tools.isValidString(selected.username)) account = selected.username;
-        } catch (Throwable ignored) {
-        }
-        mGreeting.setText(getString(R.string.fxk_welcome, account));
-        try {
-            View typeChip = requireActivity().findViewById(R.id.fxk_account_type);
-            if (typeChip instanceof TextView) {
-                ((TextView) typeChip).setText(selected != null && selected.isMicrosoft
-                        ? "Microsoft" : getString(R.string.fxk_account_type_offline));
-            }
-        } catch (Throwable ignored) {
-        }
-        if (mLangChip != null) {
-            mLangChip.setText(FxkLocaleManager.getDisplayCode(context));
-        }
-        refreshFooter();
-    }
-
-    private void refreshVersionCard() {
-        if (mVersionMeta == null) return;
+    private void showBuildDetails() {
         String versionId = FxkContent.VERSION_ID;
         MinecraftProfile profile = null;
         try {
@@ -336,18 +275,20 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         try {
             String profileName = profile != null && Tools.isValidString(profile.name)
                     ? profile.name : getString(R.string.fxk_version_name);
-            mVersionName.setText(profileName);
-            mVersionMeta.setText(R.string.fxk_version_meta);
             String rendererId;
             try {
                 rendererId = FxkOptimization.resolveRenderer(requireContext(), versionId, profile);
             } catch (Throwable throwable) {
                 rendererId = "opengles2";
             }
-            mVersionRenderer.setText(getString(R.string.fxk_renderer_label,
-                    FxkOptimization.getRendererDisplayName(rendererId)));
+            String renderer = getString(R.string.fxk_renderer_label, FxkOptimization.getRendererDisplayName(rendererId));
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.fxk_build_info)
+                    .setMessage(profileName + "\n" + getString(R.string.fxk_version_meta) + "\n"
+                            + renderer + "\n\n" + FxkContent.getFooterStats())
+                    .setPositiveButton(android.R.string.ok, null).show();
         } catch (Throwable throwable) {
-            Log.e("MainMenuFragment", "Failed to update version card", throwable);
+            Log.e(TAG, "Failed to show build details", throwable);
         }
     }
 
@@ -366,9 +307,10 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         if (ramMb % 1024 == 0) {
             value = String.valueOf(ramMb / 1024);
         } else {
-            value = String.format(Locale.ROOT, "%.1f", ramMb / 1024f);
+            value = String.format(FxkLocaleManager.resolveLocale(requireContext()), "%.1f", ramMb / 1024f);
         }
         mRamValue.setText(getString(R.string.fxk_memory_value, value));
+        mRamSeekBar.setContentDescription(getString(R.string.fxk_memory_label) + ": " + mRamValue.getText());
     }
 
     private void openGameFolder() {
@@ -434,16 +376,14 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                 if (!isAdded()) return;
                 if (success) {
                     Toast.makeText(requireContext(), R.string.fxk_fxkvisual_installed, Toast.LENGTH_SHORT).show();
-                    applyContentState(true, FxkContent.getStatus(),
-                            FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
+                    applyContentState(true, FxkContent.getStatus());
                     if (mCurrentSection == SECTION_MODS && !mCatalogMode) populateMods();
                     ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
                 } else {
                     Toast.makeText(requireContext(),
                             getString(R.string.fxk_launching_without_fxkvisual, String.valueOf(errorMessage)),
                             Toast.LENGTH_LONG).show();
-                    applyContentState(mContentReady, FxkContent.getStatus(),
-                            FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
+                    applyContentState(mContentReady, FxkContent.getStatus());
                     if (mPlayButton != null) mPlayButton.setEnabled(true);
                     // Never block the launch because of FXKVisual: start the game without it.
                     ExtraCore.setValue(ExtraConstants.LAUNCH_GAME_SKIP_VISUAL, true);
@@ -455,14 +395,24 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
     private void applyNavStyles() {
         if (mRootView == null) return;
         Context context = mRootView.getContext();
+        FxkThemeManager.ThemePalette palette = FxkThemeManager.getTheme(context);
         for (int i = 0; i < mNavViews.length; i++) {
             if (mNavViews[i] == null) continue;
             boolean active = i == mCurrentSection;
             mNavViews[i].setBackground(active
                     ? FxkThemeManager.createNavActive(context)
                     : ContextCompat.getDrawable(context, R.drawable.fxk_nav_item));
-            mNavViews[i].setTextColor(FxkThemeManager.getThemeTextColor(context, !active));
+            mNavViews[i].setSelected(active);
+            mNavViews[i].setTextColor(active ? palette.accentSoft : palette.textMuted);
+            TextViewCompat.setCompoundDrawableTintList(mNavViews[i], mNavViews[i].getTextColors());
         }
+    }
+
+    /** Back leaves the catalog first, then the active section, before closing the launcher. */
+    public boolean navigateBack() {
+        if (mCurrentSection == SECTION_HOME || mRootView == null) return false;
+        selectSection(mCatalogMode ? mCurrentSection : SECTION_HOME);
+        return true;
     }
 
     private void selectSection(int section) {
@@ -477,6 +427,8 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
             applyNavStyles();
             configureSectionAction();
             if (mSectionHome == null) return;
+            mRootView.findViewById(R.id.fxk_snow_toggle).setVisibility(section == SECTION_HOME ? View.VISIBLE : View.GONE);
+            mRootView.findViewById(R.id.fxk_section_scroll).scrollTo(0, 0);
             if (section == SECTION_HOME) {
                 mSectionHome.setVisibility(View.VISIBLE);
                 mSectionContent.setVisibility(View.GONE);
@@ -505,6 +457,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                 mCatalogMode = !mCatalogMode;
                 mCatalogRequestId++;
                 mCatalogQuery = "";
+                mRootView.findViewById(R.id.fxk_section_scroll).scrollTo(0, 0);
                 configureSectionAction();
                 populateSection(mCurrentSection);
             });
@@ -650,7 +603,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                 ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
         if (ok) {
             if (mCurrentSection == SECTION_MODS) populateSection(SECTION_MODS);
-            refreshFooter();
         }
     }
 
@@ -668,8 +620,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                             ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
                     if (!isAdded()) return;
                     if (mCurrentSection == SECTION_MODS) populateSection(SECTION_MODS);
-                    applyContentState(FxkContent.isReady(), FxkContent.getStatus(),
-                            FxkContent.getInstalledModsCount(), FxkContent.getTotalModsCount());
+                    applyContentState(FxkContent.isReady(), FxkContent.getStatus());
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -709,7 +660,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                             ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
                     if (!isAdded()) return;
                     if (mCurrentSection != SECTION_HOME) populateSection(mCurrentSection);
-                    refreshFooter();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -817,10 +767,11 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         mCatalogSearch.setHint(R.string.fxk_catalog_search_hint);
         mCatalogSearch.setSingleLine(true);
         mCatalogSearch.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        mCatalogSearch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        mCatalogSearch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        mCatalogSearch.setMinHeight(dp(48));
         mCatalogSearch.setTextColor(FxkThemeManager.getThemeTextColor(context, false));
         mCatalogSearch.setHintTextColor(FxkThemeManager.getThemeTextColor(context, true));
-        mCatalogSearch.setBackgroundResource(R.drawable.fxk_list_item_bg);
+        mCatalogSearch.setBackground(FxkThemeManager.createRowBackground(context, false, false));
         mCatalogSearch.setPadding(dp(10), dp(6), dp(10), dp(6));
         mCatalogSearch.setText(mCatalogQuery);
         LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
@@ -829,7 +780,8 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
 
         TextView searchButton = new TextView(context);
         searchButton.setText(R.string.fxk_catalog_search);
-        searchButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        searchButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        searchButton.setFocusable(true);
         searchButton.setTypeface(Typeface.DEFAULT_BOLD);
         searchButton.setGravity(Gravity.CENTER);
         searchButton.setTextColor(FxkThemeManager.getThemeTextColor(context, false));
@@ -837,8 +789,8 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         searchButton.setPadding(dp(10), 0, dp(10), 0);
         searchButton.setClickable(true);
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(32));
-        buttonParams.leftMargin = dp(6);
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48));
+        buttonParams.setMarginStart(dp(8));
         searchRow.addView(searchButton, buttonParams);
         searchButton.setOnClickListener(v -> {
             if (mCatalogSearch != null) {
@@ -854,7 +806,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         addViewToSection(searchRow, bottomMarginParams(6));
 
         mCatalogStatus = new TextView(context);
-        mCatalogStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        mCatalogStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         mCatalogStatus.setTextColor(FxkThemeManager.getThemeTextColor(context, true));
         mCatalogStatus.setPadding(dp(2), dp(4), dp(2), dp(6));
         addViewToSection(mCatalogStatus, bottomMarginParams(2));
@@ -901,7 +853,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
 
         TextView title = new TextView(context);
         title.setText(project.title);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(FxkThemeManager.getThemeTextColor(context, false));
         title.setMaxLines(1);
@@ -910,7 +862,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
 
         TextView description = new TextView(context);
         description.setText(project.description);
-        description.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.8f);
+        description.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         description.setTextColor(FxkThemeManager.getThemeTextColor(context, true));
         description.setMaxLines(2);
         description.setEllipsize(TextUtils.TruncateAt.END);
@@ -923,7 +875,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         TextView meta = new TextView(context);
         String author = project.author == null ? "" : project.author;
         meta.setText("↓ " + formatDownloads(project.downloads) + " · " + author);
-        meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8f);
+        meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         meta.setTypeface(Typeface.DEFAULT_BOLD);
         meta.setTextColor(FxkThemeManager.getTheme(context).accentSoft);
         LinearLayout.LayoutParams metaParams = new LinearLayout.LayoutParams(
@@ -1004,7 +956,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                         mCatalogStatus.setVisibility(View.VISIBLE);
                         mCatalogStatus.setText(message);
                     }
-                    refreshFooter();
                     if (success && mCurrentSection != SECTION_HOME && !mCatalogMode) {
                         populateSection(mCurrentSection);
                     }
@@ -1061,7 +1012,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
                 if (FxkSkins.deleteLocalSkin(requireContext())) {
                     Toast.makeText(requireContext(), R.string.fxk_skins_removed, Toast.LENGTH_SHORT).show();
                     populateSection(SECTION_SKINS);
-                    refreshFooter();
                 }
             });
         }
@@ -1077,7 +1027,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
             if (!isAdded()) return;
             Toast.makeText(requireContext(), message, success ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
             if (mCurrentSection == SECTION_SKINS) populateSection(SECTION_SKINS);
-            refreshFooter();
         });
     }
 
@@ -1116,7 +1065,6 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
             if (!isAdded()) return;
             Toast.makeText(requireContext(), message, success ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
             if (mCurrentSection == SECTION_SKINS) populateSection(SECTION_SKINS);
-            refreshFooter();
         });
     }
 
@@ -1129,7 +1077,8 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         Context context = requireContext();
         TextView row = new TextView(context);
         row.setText(textRes);
-        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        row.setMinHeight(dp(48));
         row.setTypeface(Typeface.DEFAULT_BOLD);
         row.setTextColor(FxkThemeManager.getThemeTextColor(context, false));
         row.setBackground(FxkThemeManager.createRowBackground(context, true, true));
@@ -1150,7 +1099,8 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         Context context = requireContext();
         TextView row = new TextView(context);
         row.setText(text);
-        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, multiline ? 10f : 10.5f);
+        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, multiline ? 12f : 13f);
+        row.setMinHeight(dp(48));
         row.setTextColor(enabled ? FxkThemeManager.getThemeTextColor(context, false)
                 : ContextCompat.getColor(context, R.color.fxk_amber));
         row.setBackground(FxkThemeManager.createRowBackground(context, false, false));
@@ -1158,7 +1108,7 @@ public class MainMenuFragment extends Fragment implements FxkContent.Listener {
         row.setLineSpacing(0f, 1.15f);
         row.setGravity(Gravity.CENTER_VERTICAL);
         if (!multiline) {
-            row.setSingleLine(true);
+            row.setMaxLines(1);
             row.setEllipsize(TextUtils.TruncateAt.END);
         }
         addViewToSection(row, bottomMarginParams(5));

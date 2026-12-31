@@ -83,7 +83,7 @@ public final class ItemSkinResolver {
         // 2. Swords: all vanilla *_sword items.
         if (path.endsWith("_sword")) {
             Identifier texId = null;
-            String sw = cfg.active("swords");
+            String sw = cfg.resolve("swords", path);
             if (sw != null) {
                 if (sw.startsWith("custom:")) {
                     String cname = sw.substring(7);
@@ -103,7 +103,7 @@ public final class ItemSkinResolver {
         if ("mace".equals(path) || "trident".equals(path)) {
             boolean isMace = "mace".equals(path);
             Identifier texId = null;
-            String wp = cfg.active("weapons");
+            String wp = cfg.resolve("weapons", path);
             if (wp != null) {
                 if (wp.startsWith("custom:")) {
                     String cname = wp.substring(7);
@@ -122,7 +122,7 @@ public final class ItemSkinResolver {
         }
 
         // 4. Items: art presets or recolour themes.
-        String it = cfg.active("items");
+        String it = cfg.resolve("items", path);
         if (it == null || "none".equals(it)) return;
         if (it.startsWith("custom:")) {
             String cname = it.substring(7);

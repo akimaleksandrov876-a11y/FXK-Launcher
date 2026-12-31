@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "com.fxk.orbit.mixin",
+  "plugin": "com.fxk.orbit.bridge.OrbitPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [],
+  "injectors": { "defaultRequire": 1 }
+}

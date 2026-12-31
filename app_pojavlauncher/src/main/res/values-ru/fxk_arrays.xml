@@ -55,6 +55,7 @@
     </string-array>
 
     <string-array name="fxk_theme_entries">
+        <item>Новый год</item>
         <item>FXK Purple (PC)</item>
         <item>Neon Rose</item>
         <item>Ocean Blue</item>
@@ -64,6 +65,7 @@
     </string-array>
 
     <string-array name="fxk_theme_values">
+        <item>new_year</item>
         <item>purple</item>
         <item>rose</item>
         <item>ocean</item>
@@ -73,6 +75,8 @@
     </string-array>
 
     <string-array name="fxk_background_entries">
+        <item>По теме</item>
+        <item>Зимний домик</item>
         <item>FXK Hero (PC)</item>
         <item>Аврора</item>
         <item>Туманность</item>
@@ -82,6 +86,8 @@
 
     <string-array name="fxk_background_values">
         <item>hero</item>
+        <item>winter</item>
+        <item>classic</item>
         <item>aurora</item>
         <item>nebula</item>
         <item>midnight</item>

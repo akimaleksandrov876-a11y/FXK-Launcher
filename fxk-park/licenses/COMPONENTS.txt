@@ -1,0 +1,20 @@
+FXKlauncher / Park — third-party components
+
+Qwen3, Qwen Team, Apache License 2.0 (QWEN-LICENSE.txt)
+Windows distribution: Qwen3-1.7B, GGUF Q4_K_M quantization by Unsloth
+https://huggingface.co/Qwen/Qwen3-1.7B
+https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/tree/d7f544eead698dbd1f15126ef60b45a1e1933222
+Optional smaller model: Qwen3-0.6B-Q8_0.gguf from https://huggingface.co/Qwen/Qwen3-0.6B-GGUF
+Models are used for local text generation. No fine-tuning by FXK.
+
+llama.cpp — MIT license (LLAMA-LICENSE.txt)
+https://github.com/ggml-org/llama.cpp/releases/tag/b13844
+Windows archive: llama-b13844-bin-win-cpu-x64.zip (llama-cpu.zip)
+OpenMP runtime license: LICENSE-LLVM-OpenMP
+
+Gson 2.11.0, Google, Apache License 2.0 (GSON-LICENSE.txt)
+https://github.com/google/gson
+
+Inter fonts provided with FXKVisual, SIL Open Font License 1.1.
+See web/ofl-inter.txt inside FXKlauncher.jar.
+The Windows application image includes a limited Java runtime; see runtime/legal.

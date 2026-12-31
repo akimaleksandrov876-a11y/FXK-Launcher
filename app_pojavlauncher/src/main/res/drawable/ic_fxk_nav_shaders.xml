@@ -4,6 +4,7 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#E9DFFF"
-        android:pathData="M12,2l2.4,5.2L20,8l-4,4 0.9,5.9L12,15.2 7.1,17.9 8,12 4,8l5.6,-0.8z" />
+        android:strokeColor="#E9DFFF" android:strokeWidth="1.9" android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12,7a5,5 0,1 0,0 10a5,5 0,1 0,0 -10M12,1.5V4M12,20v2.5M1.5,12H4M20,12h2.5M4.5,4.5l1.8,1.8M17.7,17.7l1.8,1.8M4.5,19.5l1.8,-1.8M17.7,6.3l1.8,-1.8" />
 </vector>

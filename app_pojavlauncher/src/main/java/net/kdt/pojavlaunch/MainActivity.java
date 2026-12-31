@@ -40,6 +40,9 @@ import android.widget.Toast;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.lifecycle.Lifecycle;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
@@ -58,7 +61,9 @@ import net.kdt.pojavlaunch.customcontrols.mouse.GyroControl;
 import net.kdt.pojavlaunch.customcontrols.mouse.HotbarView;
 import net.kdt.pojavlaunch.customcontrols.mouse.Touchpad;
 import net.kdt.pojavlaunch.fxk.FxkOptimization;
+import net.kdt.pojavlaunch.fxk.ParkActivity;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
+import net.kdt.pojavlaunch.lifecycle.ContextExecutorTask;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.QuickSettingSideDialog;
 import net.kdt.pojavlaunch.services.GameService;
@@ -99,10 +104,32 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private GameService.LocalBinder mServiceBinder;
 
     private QuickSettingSideDialog mQuickSettingSideDialog;
+    private boolean parkOpen;
+    private final ActivityResultLauncher<Intent> parkLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                parkOpen = false;
+                ParkActivity.receive(result.getData());
+            });
+
+    private void showPark() {
+        if (parkOpen || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
+        parkOpen = true;
+        parkLauncher.launch(ParkActivity.intent(this, Tools.getGameDirPath(minecraftProfile), true));
+    }
+
+    public static void openParkFromGame() {
+        ContextExecutor.execute(new ContextExecutorTask() {
+            @Override public void executeWithActivity(Activity activity) {
+                if (activity instanceof MainActivity) ((MainActivity) activity).showPark();
+            }
+            @Override public void executeWithApplication(Context context) { /* No foreground game. */ }
+        });
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState == null) ParkActivity.receive(getIntent());
         minecraftProfile = LauncherProfiles.getCurrentProfile();
         MCOptionUtils.load(Tools.getGameDirPath(minecraftProfile).getAbsolutePath());
 
@@ -197,6 +224,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 2: dialogSendCustomKey(); break;
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
+                    case 5: showPark(); break;
                 }
                 drawerLayout.closeDrawers();
             };

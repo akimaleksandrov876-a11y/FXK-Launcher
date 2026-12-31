@@ -1,0 +1,139 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'fabric-loom' version '1.10.5'
+}
+
+version = project.mod_version
+group = 'com.fxk.orbit'
+
+loom {
+    mixin { useLegacyMixinAp = false }
+}
+
+repositories { mavenCentral() }
+
+def generated = layout.buildDirectory.dir('generated/sources/orbit')
+def original = layout.buildDirectory.file('visual/FXKVisual-1.1.3.jar')
+def parts = ['aa', 'ab', 'ac'].collect { file("../app_pojavlauncher/fxkvisual-asset/FXKVisual-1.1.3.jar.part${it}") }
+
+sourceSets {
+    indexer { java.srcDir 'src/routes/java' }
+    park {
+        java.srcDirs '../fxk-park/desktop', '../fxk-park/shared'
+    }
+    main {
+        java.srcDir '../fxk-park/shared'
+        java.exclude 'com/fxk/park/ModelPrompt.java'
+        java.srcDir 'src/routes/java'
+        java.srcDir generated
+    }
+    // Compile the optional Skins API against the same named MC classes. Never ship a duplicate copy.
+    skinsApi { java.srcDir '../fxk-skins-mod/src/main/java' }
+    // Exercise the phone dispatcher with the same plain-Java protocol tests. Keep it out of the desktop JARs.
+    test { java.srcDirs '../fxk-park/tests', '../fxk-park/android' }
+}
+sourceSets.skinsApi.compileClasspath = configurations.compileClasspath
+sourceSets.main.compileClasspath += sourceSets.skinsApi.output
+tasks.named('remapJar') {
+    // TinyRemapper needs the parent of OrbitSkinsMenuScreen to find Screen's inherited methods.
+    classpath.from(sourceSets.skinsApi.output)
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    indexerImplementation 'org.ow2.asm:asm-tree:9.7.1'
+    parkImplementation('com.google.code.gson:gson:2.11.0') { transitive = false }
+    testImplementation sourceSets.park.output
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+test {
+    useJUnitPlatform()
+    workingDir = layout.buildDirectory.get().asFile
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.withType(Jar).configureEach { metadataCharset = 'UTF-8' }
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+// Resolve the obfuscated owners once, on the build machine. No jar scanning at game startup.
+tasks.register('indexVisual', JavaExec) {
+    classpath = sourceSets.indexer.runtimeClasspath
+    mainClass = 'com.fxk.orbit.index.IndexVisual'
+    inputs.files(parts)
+    outputs.dir(generated)
+    outputs.file(original)
+    args generated.get().asFile, original.get().asFile
+    args parts
+}
+compileJava.dependsOn indexVisual
+
+// Standalone Java process: the game only embeds a copy for first use from ClickGUI.
+def launcher = tasks.register('parkJar', Jar) {
+    dependsOn parkClasses, indexVisual
+    archiveFileName = 'FXKlauncher.jar'
+    destinationDirectory = layout.buildDirectory.dir('park')
+    manifest { attributes 'Main-Class': 'com.fxk.park.DesktopLauncher' }
+    from sourceSets.park.output
+    from('../fxk-park/web') { into 'web' }
+    from('../fxk-park/licenses') { into 'licenses' }
+    from({ configurations.parkRuntimeClasspath.collect { zipTree(it) } }) { include 'com/google/gson/**' }
+    from({ zipTree(original) }) {
+        include 'assets/fxkclickgui/font/inter_*.ttf', 'assets/fxkclickgui/font/ofl-inter.txt'
+        eachFile { path = "web/${name}" }
+        includeEmptyDirs = false
+    }
+}
+tasks.named('jar') { from(launcher) { into 'META-INF/fxk' } }
+tasks.named('test') {
+    dependsOn launcher
+    classpath += files(launcher)
+}
+
+tasks.register('verifyVisual', JavaExec) {
+    dependsOn remapJar
+    classpath = sourceSets.indexer.runtimeClasspath
+    mainClass = 'com.fxk.orbit.index.IndexVisual'
+    args original.get().asFile, remapJar.archiveFile.get().asFile
+}
+check.dependsOn verifyVisual
+
+tasks.register('installLauncher', Copy) {
+    dependsOn check
+    from remapJar
+    into '../app_pojavlauncher/src/main/assets/fxk/content/mods'
+}
+
+// Desktop distribution: the same client engine as a nested Fabric mod, in a single jar.
+tasks.register('visualJar', Jar) {
+    dependsOn check
+    archiveFileName = 'FXKVisual-1.1.3-Orbit.jar'
+    destinationDirectory = layout.buildDirectory.dir('distribution')
+    from({ zipTree(original) }) { exclude 'fabric.mod.json' }
+    from(remapJar) { into 'META-INF/jars' }
+    def metadata = layout.buildDirectory.file('visual/fabric.mod.json')
+    from(metadata)
+    doFirst {
+        def manifest = zipTree(original).matching { include 'fabric.mod.json' }.singleFile
+        def json = new JsonSlurper().parse(manifest, 'UTF-8')
+        json.jars.add([file: 'META-INF/jars/' + remapJar.archiveFileName.get()])
+        metadata.get().asFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(json)), 'UTF-8')
+    }
+}
